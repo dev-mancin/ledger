@@ -104,3 +104,17 @@ export function botonTema() {
   pintar();
   return b;
 }
+
+/** Aviso de que la app descargable todavía no existe. */
+export function appEnDesarrollo() {
+  if (document.getElementById('dlg-app')) return;
+  const cerrar = () => { dlg.close(); dlg.remove(); };
+  const dlg = h('dialog', { id: 'dlg-app', class: 'dialogo', 'aria-labelledby': 'dlg-app-t' },
+    h('div', { class: 'dialogo-ic' }, icono('smartphone')),
+    h('h2', { id: 'dlg-app-t' }, 'App en desarrollo'),
+    h('p', { class: 'mut' }, 'Estamos trabajando en la aplicación para celular. Aún no está disponible para descargar. Mientras tanto puedes usar Ledger completo desde este navegador, también en tu teléfono.'),
+    h('div', { class: 'acciones' }, h('button', { type: 'button', onclick: cerrar }, 'Entendido')));
+  dlg.addEventListener('cancel', () => dlg.remove());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) cerrar(); });
+  document.body.append(dlg); dlg.showModal();
+}

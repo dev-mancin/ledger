@@ -34,7 +34,7 @@ const q = async (sql, params) => (await db.query(sql, params)).rows;
 before(async () => {
   await db.exec(`
     create schema auth;
-    create table auth.users (id uuid primary key, email text);
+    create table auth.users (id uuid primary key, email text, created_at timestamptz default now(), last_sign_in_at timestamptz, email_confirmed_at timestamptz default now(), banned_until timestamptz);
     create function auth.jwt() returns jsonb language sql stable as
       $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
     create function auth.uid() returns uuid language sql stable as
@@ -43,7 +43,7 @@ before(async () => {
     create role authenticated nologin;
     grant usage on schema auth to anon, authenticated;
     grant execute on function auth.jwt(), auth.uid() to anon, authenticated;
-    insert into auth.users values ('${A}', '${correo[A]}'), ('${B}', '${correo[B]}'), ('${C}', '${correo[C]}');
+    insert into auth.users (id, email) values ('${A}', '${correo[A]}'), ('${B}', '${correo[B]}'), ('${C}', '${correo[C]}');
   `);
   // Aplica las migraciones en orden, como lo haría Supabase.
   for (const f of readdirSync(dir).filter((x) => x.endsWith('.sql')).sort()) {
@@ -379,4 +379,58 @@ test('publicar reglas: solo administradores con MFA; el contenido se valida', as
   assert.equal((await q('select public.soy_admin() as s'))[0].s, false);
   await rechazado(() => db.query("insert into public.cronogramas (anio, fuente, contenido) values (2028,'x','{\"periodos\":{}}')"), /row-level security/i);
   assert.equal((await db.query("update public.cronogramas set fuente = 'hack' where anio = 2027")).affectedRows, 0);
+});
+
+test('administración: solo administradores con MFA usan las funciones admin_*', async () => {
+  await como(B);
+  for (const s of ['admin_resumen()', 'admin_listar_usuarios()', 'admin_listar_contribuyentes()', 'admin_listar_membresias()', 'admin_bitacora(10)']) {
+    await rechazado(() => db.query('select * from public.' + s), /administradores/i);
+  }
+  await rechazado(() => db.query('select public.admin_dar_admin($1, true)', [B]), /administradores/i);
+  await rechazado(() => db.query('select public.admin_bloquear($1, true)', [A]), /administradores/i);
+  await rechazado(() => db.query('select public.admin_eliminar_usuario($1)', [A]), /administradores/i);
+  await como(A, { aal: 'aal1' });
+  await rechazado(() => db.query('select public.admin_resumen()'), /administradores/i);
+  await db.exec('reset role');
+  await rechazado(async () => { await db.exec('set role anon'); await db.query('select public.admin_resumen()'); }, /permission denied/i);
+  await db.exec('reset role');
+  await rechazado(async () => { await db.exec('set role authenticated'); await db.query('select * from public.registro_admin'); }, /permission denied/i);
+});
+
+test('administración: A (admin) ve, otorga, bloquea y elimina; todo queda en la bitácora', async () => {
+  await como(A);
+  const r = (await q('select public.admin_resumen() as r'))[0].r;
+  assert.equal(r.usuarios, 3); assert.equal(r.administradores, 1);
+  const us = await q('select * from public.admin_listar_usuarios()');
+  assert.equal(us.length, 3); assert.equal(us.find((x) => x.id === A).es_admin, true);
+  assert.ok((await q('select * from public.admin_listar_contribuyentes()')).length >= 2);
+  await rechazado(() => db.query('select public.admin_dar_admin($1, false)', [A]), /a ti mismo/i);
+  await rechazado(() => db.query('select public.admin_bloquear($1, true)', [A]), /propia cuenta/i);
+  await rechazado(() => db.query('select public.admin_eliminar_usuario($1)', [A]), /Cuenta/i);
+  await db.query('select public.admin_dar_admin($1, true)', [C]);
+  await rechazado(() => db.query('select public.admin_eliminar_usuario($1)', [C]), /administrador/i);
+  await db.query('select public.admin_dar_admin($1, false)', [C]);
+  await db.query('select public.admin_bloquear($1, true)', [B]);
+  assert.equal((await q('select bloqueado from public.admin_listar_usuarios() where id = $1', [B]))[0].bloqueado, true);
+  await db.query('select public.admin_bloquear($1, false)', [B]);
+  assert.equal((await q('select bloqueado from public.admin_listar_usuarios() where id = $1', [B]))[0].bloqueado, false);
+  const ms = await q('select * from public.admin_listar_membresias()');
+  const dueno = await q("select id from public.membresias where rol = 'dueno' limit 1", []).catch(() => []);
+  await admin();
+  const mid = (await q("select id from public.membresias where rol = 'dueno' limit 1"))[0].id;
+  await como(A);
+  assert.ok(Array.isArray(ms));
+  await rechazado(() => db.query("select public.admin_cambiar_membresia($1, 'lectura', 'activa')", [mid]), /dueño/i);
+  await rechazado(() => db.query("select public.admin_cambiar_membresia($1, 'x', 'activa')", [mid]), /inválido/i);
+  await db.query("insert into public.versiones_reglas (version, vigente_desde, estado, contenido) values ('2099.1','2099-01-01','borrador','{\"uit\":1,\"tasa_igv\":0.18}')");
+  await db.query("update public.versiones_reglas set estado = 'validado' where version = '2099.1'");
+  await db.query("select public.admin_eliminar_reglas('2099.1')");
+  await rechazado(() => db.query("select public.admin_eliminar_reglas('no-existe')"), /no existe/i);
+  await db.query("select public.admin_eliminar_usuario($1)", [B]);
+  assert.equal((await q('select count(*)::int as n from public.admin_listar_usuarios()'))[0].n, 2);
+  const b = await q('select accion from public.admin_bitacora(100)');
+  const acciones = b.map((x) => x.accion);
+  for (const a of ['admin_otorgado', 'admin_quitado', 'usuario_bloqueado', 'usuario_desbloqueado', 'usuario_eliminado', 'reglas_insert', 'reglas_update', 'reglas_delete']) assert.ok(acciones.includes(a), 'falta ' + a);
+  await admin();
+  assert.equal((await q("select count(*)::int as n from public.registro_admin where admin_id = '" + A + "'"))[0].n >= 8, true);
 });

@@ -1,19 +1,99 @@
-# Ledger
+<p align="center">
+  <img src="docs/banner.svg" alt="Ledger - Orientación tributaria para MYPES y personas naturales" width="100%">
+</p>
 
-Orientación tributaria gratuita para **MYPES y personas naturales** en Perú: sugiere régimen (NRUS, RER, RMT, RG), calcula pagos mensuales, vigila límites, avisa vencimientos y cubre rentas 1ª–5ª. Roles: dueño y contador. La Clave SOL **nunca** se pide ni se guarda.
+<p align="center">
+  <a href="https://ledger-ten-sigma.vercel.app"><img src="https://img.shields.io/badge/DEMO-ledger--ten--sigma.vercel.app-2dd4a7?style=for-the-badge&labelColor=0b1412" alt="Demo"></a>
+</p>
 
-> **Estado del proyecto:** proyecto académico (nivel instituto). La web no muestra el estado de revisión; aquí se documenta. Ver [Estado de revisión](#estado-de-revisión).
+<p align="center">
+  <img src="https://img.shields.io/badge/JavaScript-0b1412?style=flat-square&logo=javascript&logoColor=2dd4a7" alt="JavaScript">
+  <img src="https://img.shields.io/badge/Supabase-0b1412?style=flat-square&logo=supabase&logoColor=2dd4a7" alt="Supabase">
+  <img src="https://img.shields.io/badge/PostgreSQL%20·%20RLS-0b1412?style=flat-square&logo=postgresql&logoColor=2dd4a7" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/Vercel-0b1412?style=flat-square&logo=vercel&logoColor=2dd4a7" alt="Vercel">
+  <img src="https://img.shields.io/badge/Pruebas-131%20✔-2dd4a7?style=flat-square&labelColor=0b1412" alt="Pruebas">
+  <img src="https://img.shields.io/badge/Proyecto-Instituto%20·%202026-2dd4a7?style=flat-square&labelColor=0b1412" alt="Proyecto de instituto">
+</p>
 
-## Cómo se ve
-- Diseño minimalista con **modo claro y oscuro**, menú lateral (se despliega al pasar el cursor, se puede fijar; en móvil es un cajón), iconos SVG y animaciones suaves que respetan `prefers-reduced-motion`.
-- **Demo guiada**: desde el acceso en modo local, «Ver demo guiada» carga un contribuyente de ejemplo con un tutorial de 11 pasos; al terminar se borra solo el ejemplo y empiezas con tus datos.
-- **Panel** (`#/panel`): widgets que se reordenan arrastrando, cambian de ancho y se quitan a una bandeja; los gráficos se configuran desde una ventanita flotante.
+---
 
-## Arquitectura (todo gratuito)
-- **Web estática** (JS puro con módulos ES, sin framework): `web/`.
-- **Base de datos y cuentas**: Supabase (Postgres + Auth + RLS), plan gratuito.
-- **Motor tributario** en JS puro (`web/js/engine`), compartido por navegador y pruebas. Reglas en `web/js/data/reglas-2026.json` (fuente única).
-- **Modo local** (sin cuenta): datos solo en el navegador.
+## Sobre el proyecto
+
+**Ledger** es una aplicación web gratuita de orientación tributaria para **MYPES y personas naturales de Perú**. Reúne en un solo lugar lo que normalmente está disperso entre hojas de cálculo y portales: sugiere el régimen que conviene (NRUS, RER, RMT o RG), calcula los pagos mensuales, vigila los límites, avisa los vencimientos y cubre las rentas de 1ª a 5ª categoría, con roles de **dueño** y **contador**. La Clave SOL **nunca** se pide ni se guarda.
+
+> Proyecto académico (nivel instituto). Es una herramienta de orientación referencial; ver [Estado de revisión](#estado-de-revisión).
+
+### El problema que resuelve
+
+| Antes | Con Ledger |
+|---|---|
+| No saber en qué régimen conviene estar | Comparación anual de NRUS, RER, RMT y RG con recomendación |
+| Enterarse tarde de que se superó un límite | Medidores con alertas al 70 %, 90 % y 100 % del tope |
+| Olvidar vencimientos | Avisos a 5, 2 y 0 días según el último dígito del RUC |
+| Datos en hojas sueltas | Registros mensuales con plantilla e importación en Excel |
+| Compartir todo con el contador | Acceso por invitación, con permiso de lectura o edición y revocable |
+| No saber cuánto de la caja ya es de SUNAT | Caja real frente a impuestos reservados |
+
+---
+
+## Capturas
+
+<table>
+  <tr>
+    <td width="50%"><b>Panel (modo oscuro)</b><br><img src="docs/capturas/panel-oscuro.png" alt="Panel en modo oscuro"></td>
+    <td width="50%"><b>Panel (modo claro)</b><br><img src="docs/capturas/panel-claro.png" alt="Panel en modo claro"></td>
+  </tr>
+  <tr>
+    <td><b>Resumen por categoría</b><br><img src="docs/capturas/resumen-claro.png" alt="Resumen por categoría de renta"></td>
+    <td><b>Registros con Excel</b><br><img src="docs/capturas/registros-oscuro.png" alt="Registros mensuales con plantilla de Excel"></td>
+  </tr>
+  <tr>
+    <td><b>Acceso (claro)</b><br><img src="docs/capturas/acceso-claro.png" alt="Pantalla de acceso en modo claro"></td>
+    <td><b>Acceso (oscuro)</b><br><img src="docs/capturas/acceso-oscuro.png" alt="Pantalla de acceso en modo oscuro"></td>
+  </tr>
+</table>
+
+---
+
+## Funcionalidades
+
+- **Panel** (`#/panel`): widgets que se reordenan arrastrando, cambian de ancho y se guardan; gráficos configurables desde una ventanita flotante.
+- **Régimen y cálculo mensual** (3ª): elegibilidad, IGV con retenciones y percepciones, renta mensual y saldo a favor.
+- **Rentas 1ª a 5ª**: clasificación automática de cada fuente de ingreso, con confianza y revisión sugerida en los casos ambiguos.
+- **Obligaciones, caja y compras**: calendario por último dígito de RUC, caja frente a impuestos, validador de crédito fiscal e importación SIRE.
+- **Registros en Excel**: plantilla `.xlsx` legible con los 12 meses y solo las columnas de tu perfil, importación de `.xlsx` y `.csv`, y exportación.
+- **Demo guiada** de 11 pasos con un negocio ficticio, antes de usar tus datos.
+- **Diseño**: minimalista, modo claro y oscuro, menú lateral fijable, iconos SVG y animaciones suaves que respetan `prefers-reduced-motion`.
+- **Panel de administración** (`#/admin`): gestión de usuarios, permisos, reglas y bitácora (ver más abajo).
+
+### Roles
+
+| Permiso | Administrador | Dueño | Contador |
+|---|:---:|:---:|:---:|
+| Ver y editar sus contribuyentes | — | ✔ | según permiso |
+| Invitar y revocar contadores | — | ✔ | — |
+| Ver usuarios y contribuyentes de la plataforma | ✔ | — | — |
+| Dar o quitar el rol de administrador | ✔ | — | — |
+| Bloquear o eliminar usuarios | ✔ | — | — |
+| Cambiar permisos de acceso de contadores | ✔ | — | — |
+| Publicar, editar y borrar reglas y cronogramas | ✔ | — | — |
+| Ver la bitácora de administración | ✔ | — | — |
+
+### Panel de administración
+
+Solo para administradores con verificación en dos pasos. Todo pasa por funciones SQL que lo comprueban en la base (no en el navegador) y cada acción queda en una bitácora que no se puede editar.
+
+| Pestaña | Qué permite |
+|---|---|
+| Resumen | Conteos de usuarios, contribuyentes, registros, accesos, reglas y cronogramas (sin montos) |
+| Usuarios | Buscar, dar o quitar administrador, bloquear, desbloquear y eliminar |
+| Contribuyentes | Lista de contribuyentes con propietario, régimen y cantidad de meses |
+| Accesos | Cambiar permiso (lectura o edición) o revocar el acceso de un contador |
+| Reglas | Ver, editar, publicar y eliminar versiones de reglas, con validación |
+| Cronogramas | Ver, editar, publicar y eliminar cronogramas de vencimientos |
+| Bitácora | Historial de las acciones de los administradores |
+
+Reglas de seguridad: nadie puede quitarse el rol de administrador, bloquearse ni eliminarse a sí mismo; no se elimina a un administrador sin quitarle antes el rol; el dueño siempre conserva su acceso de edición.
 
 ## Excel y CSV en Registros
 En `#/registros`:
@@ -35,13 +115,13 @@ El usuario declara **fuentes de ingreso** (por qué le pagan, qué documento se 
 ## Desarrollo
 ```powershell
 npm install
-npm test            # motor, clasificador, Excel/CSV y aislamiento RLS (129 pruebas)
+npm test            # motor, clasificador, Excel/CSV y aislamiento RLS (131 pruebas)
 npm run serve       # http://localhost:5173
 npm run build       # genera dist/ y revisa que no haya claves secretas
 ```
 
 ## Base de datos (proyecto Supabase `tributape`)
-Migraciones en `supabase/migrations/`: `0001` esquema, RLS y MFA; `0002` semilla opcional de reglas; `0003` fuentes de ingreso; `0004` 2ª categoría; `0005` eliminar cuenta y latido; `0006` gestión tributaria. Para un proyecto nuevo, pega los SQL en el editor de Supabase en orden.
+Migraciones en `supabase/migrations/`: `0001` esquema, RLS y MFA; `0002` semilla opcional de reglas; `0003` fuentes de ingreso; `0004` 2ª categoría; `0005` eliminar cuenta y latido; `0006` gestión tributaria; `0007` panel de administración (funciones `admin_*` y bitácora). Para un proyecto nuevo, pega los SQL en el editor de Supabase en orden.
 
 Ajustes de Auth: confirmación de correo, registros anónimos desactivados, contraseña ≥ 12 con mayúsculas/minúsculas/dígitos, TOTP habilitado.
 
@@ -56,7 +136,7 @@ Ajustes de Auth: confirmación de correo, registros anónimos desactivados, cont
 - **Mantener Supabase activo:** `.github/workflows/keepalive.yml` llama a `public.ping()` dos veces por semana (GitHub la desactiva tras 60 días sin actividad).
 - **Ejercicio nuevo:** `node scripts/nuevo-ejercicio.mjs 2027` y `docs/actualizar-ejercicio.md`.
 - **Cuenta:** desde `#/cuenta` se descargan los datos, se cambia la contraseña y se elimina la cuenta.
-- **Reglas desde la base:** un administrador publica reglas desde `#/admin`; la app las valida y, si fallan, usa las del sitio. Para ser administrador: `insert into public.administradores (user_id) select id from auth.users where email = 'tu-correo';`
+- **Administradores:** el primero se agrega a mano en el editor SQL de Supabase: `insert into public.administradores (user_id) select id from auth.users where email = 'tu-correo';`. Desde `#/admin` ese administrador da el rol a otros, publica reglas (la app las valida y, si fallan, usa las del sitio) y revisa la bitácora.
 
 ## Publicar
 ### Vercel
@@ -76,8 +156,9 @@ Esta información es **solo del repositorio**; la web no la muestra.
 - Mientras tanto la web mantiene el aviso de «orientación referencial, no reemplaza a un contador».
 
 ## Antes de publicar al público
-- [ ] Probar los flujos con cuenta real en Supabase (registro, correo, TOTP, recuperar contraseña, invitar contador, eliminar cuenta).
-- [ ] Configurar *Site URL* / *Redirect URLs* y el correo (SMTP propio; el de prueba de Supabase está muy limitado).
+- [x] *Site URL* y *Redirect URLs* de Supabase apuntan a la URL de Vercel; registro e ingreso comprobados.
+- [ ] Probar el resto de flujos con cuenta real (TOTP, recuperar contraseña, invitar contador, eliminar cuenta, panel de administración).
+- [ ] Correo propio (SMTP): el de prueba de Supabase tiene un límite muy bajo de envíos.
 - [ ] Aprobación del contador colegiado sobre `docs/Reglas-Ledger-2026.docx` (libros del tramo 500–1,700 UIT, bancarización, crédito fiscal, detracciones, regularización anual).
 - [ ] Cierre de la revisión legal de `#/legal` (Ley 29733; la región de Supabase es EE. UU.).
 - [ ] Probar el importador SIRE con un archivo real (solo se probó con muestras sintéticas).

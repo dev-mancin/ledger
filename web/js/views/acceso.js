@@ -1,4 +1,5 @@
-import { h, campo, toast, marcaGrande, botonTema } from '../ui.js';
+import { h, campo, toast, marcaGrande, botonTema, appEnDesarrollo } from '../ui.js';
+import { icono } from '../icons.js';
 import { VERSION_LEGAL } from '../data/legal.js';
 
 /** Misma regla que exige el servidor: 12+ caracteres con minúscula, mayúscula y dígito. Devuelve el mensaje de error o null. */
@@ -16,7 +17,7 @@ export function vistaAcceso(ctx, entrarLocal) {
   let registrando = false;
   const titulo = h('h1', null, 'Entrar a Ledger');
   const btn = h('button', { type: 'submit' }, 'Entrar');
-  const alterna = h('button', { type: 'button', class: 'sec' }, 'Crear cuenta nueva');
+  const alterna = h('button', { type: 'button', class: 'enlace' }, 'Crear cuenta nueva');
   const cajaAcepto = h('label', { class: 'chk' }, acepto, h('span', null, 'Leí y acepto la ', h('a', { href: '#/legal' }, 'política de privacidad y los términos'), '.'));
   cajaAcepto.hidden = true;
 
@@ -29,7 +30,7 @@ export function vistaAcceso(ctx, entrarLocal) {
     cajaAcepto.hidden = !registrando;
   });
 
-  const form = h('form', { class: 'card', onsubmit: async (e) => {
+  const form = h('form', { class: 'card form-acceso', onsubmit: async (e) => {
     e.preventDefault();
     btn.disabled = true;
     try {
@@ -48,28 +49,31 @@ export function vistaAcceso(ctx, entrarLocal) {
     } catch (err) { toast(err.message, true); } finally { btn.disabled = false; }
   } },
     campo('Correo electrónico', email), campo('Contraseña', clave, 'Mínimo 12 caracteres'), cajaAcepto,
-    h('div', { class: 'fila' }, btn, alterna,
-      h('button', { type: 'button', class: 'sec', onclick: async () => {
-        try { await ctx.repo.recuperar(email.value.trim().toLowerCase()); toast('Si el correo existe, recibirás un enlace.'); } catch (err) { toast(err.message, true); }
-      } }, 'Olvidé mi contraseña')));
+    h('div', { class: 'acciones' }, btn,
+      h('div', { class: 'enlaces' }, alterna,
+        h('button', { type: 'button', class: 'enlace', onclick: async () => {
+          try { await ctx.repo.recuperar(email.value.trim().toLowerCase()); toast('Si el correo existe, recibirás un enlace.'); } catch (err) { toast(err.message, true); }
+        } }, 'Olvidé mi contraseña'))));
 
   const local = h('div', { class: 'card' },
     h('h2', null, 'Probar sin cuenta'),
     h('p', { class: 'mut' }, 'La demo guiada te enseña Ledger paso a paso con un negocio ficticio, en este navegador y sin enviar nada. Al terminar empiezas con tus propios datos. El modo local guarda tus datos solo aquí y no se pueden compartir con un contador.'),
-    h('div', { class: 'fila' }, h('button', { onclick: () => entrarLocal(true) }, 'Ver demo guiada'), h('button', { class: 'sec', onclick: () => entrarLocal(false) }, 'Empezar con mis datos (modo local)')));
+    h('div', { class: 'acciones' }, h('button', { type: 'button', onclick: () => entrarLocal(true) }, 'Ver demo guiada'), h('button', { type: 'button', class: 'sec', onclick: () => entrarLocal(false) }, 'Empezar con mis datos (modo local)')));
+  const descarga = h('div', { class: 'card descarga' }, h('div', { class: 'descarga-txt' }, h('h2', null, 'Ledger en tu celular'), h('p', { class: 'mut' }, 'Lleva tu orientación tributaria a todas partes.')),
+    h('button', { type: 'button', class: 'sec', onclick: appEnDesarrollo }, icono('download'), 'Descargar la app'));
 
   return [h('main', { id: 'principal', class: 'centro' }, h('div', { class: 'tema-flotante' }, botonTema()), marcaGrande(),
     h('div', { class: 'aviso-legal' }, 'Orientación tributaria referencial para MYPES y personas naturales (Perú). No reemplaza a un contador. Nunca te pediremos tu Clave SOL en esta pantalla.'),
     nube ? [titulo, form] : h('div', { class: 'alerta aviso' }, h('b', null, 'La nube no está configurada'), 'Solo está disponible el modo local. Completa js/config.js para activar cuentas.'),
-    local,
-    h('p', { class: 'mut' }, h('a', { href: '#/legal' }, 'Privacidad y términos')))];
+    local, descarga,
+    h('p', { class: 'mut centrado' }, h('a', { href: '#/legal' }, 'Privacidad y términos')))];
 }
 
 export async function vistaMfa(ctx) {
   const caja = h('main', { id: 'principal', class: 'centro' }, h('div', { class: 'tema-flotante' }, botonTema()), marcaGrande(), h('h1', null, 'Verificación en dos pasos'));
   const factores = (await ctx.repo.factores()).filter((f) => f.status === 'verified');
   const codigo = h('input', { inputmode: 'numeric', pattern: '[0-9]{6}', maxlength: 6, autocomplete: 'one-time-code', required: true });
-  const salir = h('button', { type: 'button', class: 'sec', onclick: async () => { await ctx.repo.cerrarSesion(); ctx.sesion = null; ctx.ir('acceso'); } }, 'Cerrar sesión');
+  const salir = h('button', { type: 'button', class: 'enlace', onclick: async () => { await ctx.repo.cerrarSesion(); ctx.sesion = null; ctx.ir('acceso'); } }, 'Cerrar sesión');
   const alFinal = () => { ctx.sesion = null; ctx.ir('panel'); };
 
   if (factores.length) {
@@ -77,7 +81,7 @@ export async function vistaMfa(ctx) {
       h('form', { class: 'card', onsubmit: async (e) => {
         e.preventDefault();
         try { await ctx.repo.verificar(factores[0].id, codigo.value.trim()); alFinal(); } catch (err) { toast('Código incorrecto o vencido.', true); }
-      } }, campo('Código', codigo), h('div', { class: 'fila' }, h('button', { type: 'submit' }, 'Verificar'), salir)));
+      } }, campo('Código', codigo), h('div', { class: 'acciones' }, h('button', { type: 'submit' }, 'Verificar'), h('div', { class: 'enlaces' }, salir))));
   } else {
     const en = await ctx.repo.iniciarEnrolamiento();
     caja.append(
@@ -88,7 +92,7 @@ export async function vistaMfa(ctx) {
         h('form', { onsubmit: async (e) => {
           e.preventDefault();
           try { await ctx.repo.verificar(en.id, codigo.value.trim()); toast('Verificación en dos pasos activada.'); alFinal(); } catch (err) { toast('Código incorrecto. Revisa la hora de tu teléfono.', true); }
-        } }, campo('Código de 6 dígitos', codigo), h('div', { class: 'fila' }, h('button', { type: 'submit' }, 'Activar'), salir))));
+        } }, campo('Código de 6 dígitos', codigo), h('div', { class: 'acciones' }, h('button', { type: 'submit' }, 'Activar'), h('div', { class: 'enlaces' }, salir)))));
   }
   return caja;
 }
@@ -112,7 +116,7 @@ export function vistaNuevaClave(ctx) {
         toast('Contraseña actualizada.');
         ctx.ir('panel');
       } catch (err) { toast(err.message, true); } finally { btn.disabled = false; }
-    } }, campo('Nueva contraseña', nueva), campo('Repite la contraseña', repite), btn));
+    } }, campo('Nueva contraseña', nueva), campo('Repite la contraseña', repite), h('div', { class: 'acciones' }, btn)));
 }
 
 export function vistaConsentimiento(ctx) {
@@ -128,5 +132,5 @@ export function vistaConsentimiento(ctx) {
       h('p', null, 'Ledger guarda tu perfil tributario y los totales que registras, aislados por contribuyente. Los datos se almacenan en servidores de Supabase (Estados Unidos). Puedes exportarlos o borrar tu cuenta cuando quieras desde Cuenta.'),
       h('p', null, h('a', { href: '#/legal' }, 'Leer política de privacidad y términos'), ' (versión ' + VERSION_LEGAL + ')'),
       h('label', { class: 'chk' }, acepto, h('span', null, 'Leí y acepto la política de privacidad y los términos, y consiento el almacenamiento de mis datos en el extranjero.')),
-      h('div', { class: 'fila' }, btn, h('button', { class: 'sec', onclick: async () => { await ctx.repo.cerrarSesion(); ctx.sesion = null; ctx.ir('acceso'); } }, 'No acepto; cerrar sesión'))));
+      h('div', { class: 'acciones' }, btn, h('div', { class: 'enlaces' }, h('button', { type: 'button', class: 'enlace', onclick: async () => { await ctx.repo.cerrarSesion(); ctx.sesion = null; ctx.ir('acceso'); } }, 'No acepto; cerrar sesión')))));
 }

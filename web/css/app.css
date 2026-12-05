@@ -431,3 +431,52 @@ th:not(.n):not(.c){text-align:left}
 @keyframes abre{from{opacity:0;transform:scale(.96) translateY(-4px)}to{opacity:1;transform:none}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.chart-config{background:var(--card)}}
 .chart-config{background:color-mix(in srgb,var(--card) 93%,transparent)}
+
+/* ===== Acceso: botones con aire ===== */
+.centro{max-width:440px;margin:32px auto;padding:0 16px;display:flex;flex-direction:column;gap:20px}
+.centro>h1{margin:4px 0 0;text-align:center}
+.centro .card{margin:0}
+.centro .card>h2{margin:0 0 6px}
+.centro .card>p{margin:0 0 16px}
+.centro form.card{display:flex;flex-direction:column;gap:18px}
+.centro form.card>label,.centro form.card>div:not(.acciones){margin:0}
+.acciones{display:flex;flex-direction:column;gap:16px;margin-top:8px}
+.acciones>button{width:100%;min-height:44px}
+.acciones .enlaces{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px}
+button.enlace{background:transparent;border:0;box-shadow:none;color:var(--pri);padding:8px 4px;min-height:0;font-weight:600;font-size:.88rem;text-decoration:underline;text-underline-offset:3px;text-decoration-color:transparent;transition:text-decoration-color .15s,color .15s}
+@media (hover:hover){button.enlace:hover:not(:disabled){background:transparent;text-decoration-color:currentColor;filter:none}}
+button.enlace:focus-visible{outline:2px solid var(--pri);outline-offset:2px;border-radius:6px}
+.centrado{text-align:center}
+.descarga{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 20px}
+.descarga-txt{flex:1 1 200px;min-width:0}
+.descarga-txt h2{margin:0 0 4px;font-size:1rem}
+.descarga-txt p{margin:0}
+.descarga button{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto}
+dialog.dialogo{border:1px solid var(--bd2);border-radius:16px;background:var(--card);color:var(--tx);padding:28px 26px 24px;max-width:380px;width:calc(100% - 32px);text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+dialog.dialogo::backdrop{background:rgba(8,12,11,.55);backdrop-filter:blur(6px)}
+dialog.dialogo[open]{animation:dlg-in .22s var(--ease-out,cubic-bezier(.23,1,.32,1))}
+@keyframes dlg-in{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+.dialogo-ic{width:52px;height:52px;margin:0 auto 14px;border-radius:14px;background:var(--pri2);color:var(--pri);display:grid;place-items:center}
+.dialogo-ic svg{width:26px;height:26px}
+dialog.dialogo h2{margin:0 0 8px}
+dialog.dialogo p{margin:0 0 20px}
+@media (prefers-reduced-motion:reduce){dialog.dialogo[open]{animation:none}}
+
+/* ===== Panel de administración ===== */
+.pestanas{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 20px;padding:5px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
+.pestana{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--mut);border:0;box-shadow:none;padding:8px 14px;border-radius:8px;font-size:.88rem;font-weight:600}
+.pestana svg{width:16px;height:16px}
+@media (hover:hover){.pestana:hover:not(:disabled){background:var(--pri2);color:var(--pri);filter:none}}
+.pestana.activa{background:var(--pri2);color:var(--pri)}
+.admin-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-bottom:16px}
+.admin-kpis .kpi{display:flex;flex-direction:column;gap:6px;margin:0}
+.admin-kpis .kpi b{font-size:1.7rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.admin-cont .card{margin-bottom:16px}
+.admin-cont td .fila{gap:6px}
+.admin-cont td .fila button{padding:5px 10px;font-size:.8rem}
+.admin-cont td .etq+.etq,.admin-cont td .etq{margin-left:0}
+.admin-cont td span.etq:not(:first-child){margin-left:8px}
+button.peligro{background:transparent;color:var(--rojo);border:1px solid var(--rojo2);box-shadow:none;display:inline-flex;align-items:center;gap:6px}
+@media (hover:hover){button.peligro:hover:not(:disabled){background:var(--rojo2);filter:none}}
+button svg{width:16px;height:16px;flex:0 0 auto}
+.admin-cont td{white-space:nowrap}.admin-cont td.acciones{white-space:normal}
