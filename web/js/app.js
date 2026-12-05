@@ -86,6 +86,8 @@ async function refrescar() {
 }
 
 const ICONO_RUTA = { panel: 'layout', inicio: 'home', resumen: 'file-text', fuentes: 'layers', registros: 'table', simulador: 'scale', trabajo: 'briefcase', capital: 'landmark', calendario: 'calendar', caja: 'wallet', compras: 'cart', informe: 'bar-chart', perfil: 'user', compartir: 'users', cuenta: 'lock', admin: 'shield' };
+// Pantallas que no necesitan un perfil tributario (el administrador gestiona la plataforma sin tener uno).
+const SIN_PERFIL = ['admin', 'cuenta'];
 const GRUPOS_MENU = [['panel', 'inicio', 'resumen'], ['fuentes', 'registros', 'caja', 'compras', 'calendario', 'informe'], ['simulador', 'trabajo', 'capital'], ['perfil', 'compartir', 'cuenta', 'admin']];
 const raizHtml = document.documentElement;
 const enDemo = () => ctx.repo && ctx.repo.modo === 'local' && Boolean(localStorage.getItem('ledger:demo'));
@@ -102,7 +104,7 @@ let menuListo = false;
 function cascaron(titulo, contenido, ruta) {
   raizHtml.classList.remove('nav-open');
   if (!menuListo) { menuListo = true; document.addEventListener('keydown', (e) => { if (e.key === 'Escape') raizHtml.classList.remove('nav-open'); }); }
-  const habilitada = (k) => ctx.actual || k === 'perfil';
+  const habilitada = (k) => ctx.actual || k === 'perfil' || SIN_PERFIL.includes(k);
   const grupos = GRUPOS_MENU.map((g) => g.filter((k) => RUTAS[k] && (k !== 'admin' || ctx.esAdmin))).filter((g) => g.length);
   const menu = h('nav', { class: 'sidebar-nav', id: 'menu-principal', 'aria-label': 'Principal' },
     grupos.map((g, i) => [i > 0 ? h('div', { class: 'nav-divider', role: 'presentation' }) : null,
@@ -176,7 +178,8 @@ async function route() {
     if (!RUTAS[ruta]) return ir('panel');
     if (ctx.sesion) await refrescar();
     if (!ctx.sesion) return raiz.replaceChildren(h('main', { id: 'principal' }, h('p', null, h('a', { href: '#/acceso', class: 'ind' }, icono('arrow-left'), ' Volver al acceso')), await RUTAS[ruta].v(ctx)));
-    if (!ctx.actual && ruta !== 'perfil' && ruta !== 'legal' ) { toast('Primero crea tu perfil tributario: sin él no hay datos que mostrar.', true); return ir('perfil'); }
+    if (!ctx.actual && ruta === 'panel' && ctx.esAdmin) return ir('admin');
+    if (!ctx.actual && ruta !== 'perfil' && ruta !== 'legal' && !(SIN_PERFIL.includes(ruta) && (ruta !== 'admin' || ctx.esAdmin))) { toast('Primero crea tu perfil tributario: sin él no hay datos que mostrar.', true); return ir('perfil'); }
     const cuerpo = await RUTAS[ruta].v(ctx);
     raiz.replaceChildren(...cascaron(RUTAS[ruta].t, cuerpo, ruta).filter(Boolean));
     alinearTablas(raiz);
