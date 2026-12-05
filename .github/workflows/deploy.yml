@@ -1,0 +1,35 @@
+# Prueba, compila y sube la web a InfinityFree (FTP) en cada push a main.
+# Requiere los secrets FTP_SERVER, FTP_USERNAME y FTP_PASSWORD (Settings → Secrets and variables → Actions).
+# Opcional: variable FTP_DIR (por defecto /htdocs/). Sin secrets, solo prueba y compila.
+name: Probar y publicar
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Pruebas
+        run: npm test
+      - name: Compilar (dist/)
+        run: npm run build
+      - name: Subir a InfinityFree
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_DIR: ${{ vars.FTP_DIR }}
+        run: node scripts/deploy-ftp.mjs
