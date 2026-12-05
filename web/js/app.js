@@ -1,4 +1,4 @@
-import { h, toast, avisoLegal } from './ui.js';
+import { h, toast, avisoLegal, marcaLedger, botonTema } from './ui.js';
 import { repoLocal } from './data/repo-local.js';
 import { crearRepoSupabase, disponible } from './data/repo-supabase.js';
 import { crearCargador, aniosSelector, MENSAJE_PROVISIONAL } from './data/ejercicios.js';
@@ -98,8 +98,8 @@ function cascaron(titulo, contenido, ruta) {
   } },
     ctx.repo.modo === 'local' ? 'Salir del modo local' : 'Cerrar sesión');
   return [
-    h('header', { class: 'top' }, h('span', { class: 'marca' }, 'Ledger'),
-      h('button', { type: 'button', class: 'menu-btn sec', 'aria-controls': 'menu-principal', 'aria-expanded': 'false', onclick: (e) => { const ab = menu.classList.toggle('abierto'); e.currentTarget.setAttribute('aria-expanded', ab ? 'true' : 'false'); } }, '☰ Menú'), menu, selector, anio, salir),
+    h('header', { class: 'top' }, marcaLedger(),
+      h('button', { type: 'button', class: 'menu-btn sec', 'aria-controls': 'menu-principal', 'aria-expanded': 'false', onclick: (e) => { const ab = menu.classList.toggle('abierto'); e.currentTarget.setAttribute('aria-expanded', ab ? 'true' : 'false'); } }, '☰ Menú'), menu, selector, anio, botonTema(), salir),
     h('main', { id: 'principal' }, avisoLegal(), ctx.reglas.provisional ? h('div', { class: 'alerta aviso' }, h('b', null, 'Reglas provisionales'), MENSAJE_PROVISIONAL(ctx.reglas)) : null, contenido),
     h('footer', null, `Datos en: ${ctx.repo.modo === 'local' ? 'este navegador (modo local, no se comparte)' : 'la nube con aislamiento por contribuyente'}. `,
       h('a', { href: '#/reglas' }, 'Reglas y fuentes'), ' · ', h('a', { href: '#/legal' }, 'Privacidad y términos')),

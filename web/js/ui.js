@@ -54,3 +54,44 @@ export function medidor(m) {
 export const avisoLegal = () => h('div', { class: 'aviso-legal' },
   '⚠ Herramienta de orientación referencial. No reemplaza a un contador colegiado ni constituye asesoría tributaria. ',
   'Las reglas están en estado BORRADOR hasta su validación profesional. Verifica siempre en SUNAT.');
+
+// ---- Marca y tema -------------------------------------------------------------------------
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function svg(tag, attrs, ...hijos) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
+  hijos.forEach((x) => el.append(x));
+  return el;
+}
+// Marca (las dos L) como SVG en línea: hereda el color del texto, así sirve en modo claro y oscuro.
+export function logoMarca() {
+  return svg('svg', { viewBox: '0 0 124 148', 'aria-hidden': 'true', focusable: 'false', fill: 'currentColor' },
+    svg('path', { d: 'M6 0H38V112H118Q124 112 124 118V142Q124 148 118 148H6Q0 148 0 142V6Q0 0 6 0Z' }),
+    svg('path', { d: 'M42 0H48V98H116V90H124V104H42Z' }));
+}
+export function marcaLedger(conTexto = true) {
+  return h('a', { class: 'marca', href: '#/panel', 'aria-label': 'Ledger, ir al panel' }, logoMarca(), conTexto ? h('span', { class: 'texto' }, 'ledger') : null);
+}
+export function marcaGrande() {
+  return h('div', { class: 'marca-grande' }, logoMarca(), h('span', null, 'ledger'));
+}
+export function temaActual() { return document.documentElement.dataset.tema === 'oscuro' ? 'oscuro' : 'claro'; }
+export function aplicarTema(t, guardar = true) {
+  document.documentElement.dataset.tema = t;
+  if (guardar) { try { localStorage.setItem('ledger:tema', t); } catch { /* sin almacenamiento */ } }
+}
+export function botonTema() {
+  const pintar = () => {
+    const osc = temaActual() === 'oscuro';
+    b.replaceChildren(osc
+      ? svg('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'aria-hidden': 'true' },
+        svg('circle', { cx: 12, cy: 12, r: 4 }), svg('path', { d: 'M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' }))
+      : svg('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' },
+        svg('path', { d: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z' })));
+    b.setAttribute('aria-label', osc ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+    b.title = osc ? 'Modo claro' : 'Modo oscuro';
+  };
+  const b = h('button', { type: 'button', class: 'fab-tema', onclick: () => { aplicarTema(temaActual() === 'oscuro' ? 'claro' : 'oscuro'); pintar(); } });
+  pintar();
+  return b;
+}

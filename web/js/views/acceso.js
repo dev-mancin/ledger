@@ -1,4 +1,4 @@
-import { h, campo, toast } from '../ui.js';
+import { h, campo, toast, marcaGrande, botonTema } from '../ui.js';
 import { VERSION_LEGAL } from '../data/legal.js';
 
 /** Misma regla que exige el servidor: 12+ caracteres con minúscula, mayúscula y dígito. Devuelve el mensaje de error o null. */
@@ -58,7 +58,7 @@ export function vistaAcceso(ctx, entrarLocal) {
     h('p', { class: 'mut' }, 'Modo local: tus datos se guardan solo en este navegador, no se envían a ningún servidor y no se pueden compartir con un contador.'),
     h('div', { class: 'fila' }, h('button', { onclick: () => entrarLocal(true) }, 'Probar con datos de ejemplo'), h('button', { class: 'sec', onclick: () => entrarLocal(false) }, 'Usar modo local vacío')));
 
-  return [h('main', { id: 'principal', class: 'centro' },
+  return [h('main', { id: 'principal', class: 'centro' }, h('div', { class: 'tema-flotante' }, botonTema()), marcaGrande(),
     h('div', { class: 'aviso-legal' }, 'Orientación tributaria referencial para MYPES y personas naturales (Perú). No reemplaza a un contador. Nunca te pediremos tu Clave SOL en esta pantalla.'),
     nube ? [titulo, form] : h('div', { class: 'alerta aviso' }, h('b', null, 'La nube no está configurada'), 'Solo está disponible el modo local. Completa js/config.js para activar cuentas.'),
     local,
@@ -66,7 +66,7 @@ export function vistaAcceso(ctx, entrarLocal) {
 }
 
 export async function vistaMfa(ctx) {
-  const caja = h('main', { id: 'principal', class: 'centro' }, h('h1', null, 'Verificación en dos pasos'));
+  const caja = h('main', { id: 'principal', class: 'centro' }, h('div', { class: 'tema-flotante' }, botonTema()), marcaGrande(), h('h1', null, 'Verificación en dos pasos'));
   const factores = (await ctx.repo.factores()).filter((f) => f.status === 'verified');
   const codigo = h('input', { inputmode: 'numeric', pattern: '[0-9]{6}', maxlength: 6, autocomplete: 'one-time-code', required: true });
   const salir = h('button', { type: 'button', class: 'sec', onclick: async () => { await ctx.repo.cerrarSesion(); ctx.sesion = null; ctx.ir('acceso'); } }, 'Cerrar sesión');
@@ -98,7 +98,7 @@ export function vistaNuevaClave(ctx) {
   const repite = h('input', { type: 'password', required: true, autocomplete: 'new-password', minlength: 12, maxlength: 128 });
   const btn = h('button', { type: 'submit' }, 'Guardar contraseña');
   return h('main', { id: 'principal', class: 'centro' },
-    h('h1', null, 'Elige tu nueva contraseña'),
+    h('div', { class: 'tema-flotante' }, botonTema()), marcaGrande(), h('h1', null, 'Elige tu nueva contraseña'),
     h('p', { class: 'mut' }, 'Mínimo 12 caracteres, con minúsculas, mayúsculas y números.'),
     h('form', { class: 'card', onsubmit: async (e) => {
       e.preventDefault();
@@ -123,7 +123,7 @@ export function vistaConsentimiento(ctx) {
     try { await ctx.repo.aceptarConsentimiento(VERSION_LEGAL); ctx.consentido = true; ctx.ir('panel'); } catch (err) { toast(err.message, true); btn.disabled = false; }
   } }, 'Aceptar y continuar');
   return h('main', { id: 'principal', class: 'centro' },
-    h('h1', null, 'Antes de continuar'),
+    h('div', { class: 'tema-flotante' }, botonTema()), marcaGrande(), h('h1', null, 'Antes de continuar'),
     h('div', { class: 'card' },
       h('p', null, 'Ledger guarda tu perfil tributario y los totales que registras, aislados por contribuyente. Los datos se almacenan en servidores de Supabase (Estados Unidos). Puedes exportarlos o borrar tu cuenta cuando quieras desde Cuenta.'),
       h('p', null, h('a', { href: '#/legal' }, 'Leer política de privacidad y términos'), ' (versión ' + VERSION_LEGAL + ')'),
