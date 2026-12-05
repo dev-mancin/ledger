@@ -1,0 +1,27 @@
+{
+  "name": "ledger",
+  "version": "0.1.0",
+  "description": "Orientación tributaria para MYPES y personas naturales (Perú)",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.mjs\" \"supabase/tests/**/*.test.mjs\"",
+    "test:motor": "node --test \"tests/**/*.test.mjs\"",
+    "test:rls": "node --test \"supabase/tests/**/*.test.mjs\"",
+    "serve": "node scripts/serve.mjs",
+    "build": "node scripts/build-deploy.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0"
+  },
+  "private": true
+}
