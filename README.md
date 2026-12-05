@@ -78,4 +78,4 @@ El repositorio ya trae `vercel.json` (cabeceras de seguridad equivalentes a `.ht
 3. Despliega. Cada `git push` a `main` publica solo; cada rama genera una vista previa.
 4. En Supabase → Authentication → URL Configuration, pon la URL de Vercel como *Site URL* y en *Redirect URLs*.
 
-`config.js` y la librería de Supabase no están en Git: el build los crea (desde las variables y desde `node_modules`). Sin variables, la web sale solo con modo local.
+`config.js` y la librería de Supabase ya van en el repositorio (la clave publishable es pública por diseño). Si algún día los quitas de Git, el build los vuelve a crear desde las variables y `node_modules`; sin variables, la web sale solo con modo local.
