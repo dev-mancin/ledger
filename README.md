@@ -143,7 +143,7 @@ Ajustes de Auth: confirmación de correo, registros anónimos desactivados, cont
 El repositorio trae `vercel.json` (cabeceras de seguridad, `npm run build`, salida `dist`).
 1. En vercel.com: **Add New → Project** y elige `ledger` (tú autorizas GitHub).
 2. **Environment Variables** (valores públicos): `SUPABASE_URL` = `https://<proyecto>.supabase.co` y `SUPABASE_PUBLISHABLE_KEY` = clave *publishable*.
-3. Despliega; cada `git push` a `main` publica solo.
+3. Despliega; cada `git push` a `main` publica solo. Vercel (plan Hobby) bloquea el despliegue si el correo del commit no corresponde a tu cuenta de GitHub: usa tu correo de GitHub o el `ID+usuario@users.noreply.github.com` en `git config user.email`.
 4. Supabase → Authentication → URL Configuration: pon la URL de Vercel como *Site URL* y en *Redirect URLs*.
 
 ### InfinityFree
