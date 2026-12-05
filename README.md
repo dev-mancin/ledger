@@ -66,3 +66,16 @@ Un administrador (usuario agregado a mano a la tabla `administradores`, con veri
 - Fase 2: sincronización SIRE de solo lectura con credenciales API que genera el propio usuario en SOL (la Clave SOL nunca se guarda).
 - Códigos de tributo para pago: sin verificar, por eso no se muestran.
 
+
+## Publicar en Vercel
+
+El repositorio ya trae `vercel.json` (cabeceras de seguridad equivalentes a `.htaccess`, `npm run build`, salida `dist`).
+
+1. En vercel.com: **Add New → Project** y elige el repositorio `ledger` (tú autorizas la conexión con GitHub).
+2. En **Settings → Environment Variables** agrega (valores públicos, nunca la clave secret):
+   - `SUPABASE_URL` = `https://<tu-proyecto>.supabase.co`
+   - `SUPABASE_PUBLISHABLE_KEY` = la clave *publishable* de Supabase.
+3. Despliega. Cada `git push` a `main` publica solo; cada rama genera una vista previa.
+4. En Supabase → Authentication → URL Configuration, pon la URL de Vercel como *Site URL* y en *Redirect URLs*.
+
+`config.js` y la librería de Supabase no están en Git: el build los crea (desde las variables y desde `node_modules`). Sin variables, la web sale solo con modo local.

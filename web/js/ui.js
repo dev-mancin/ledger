@@ -1,3 +1,4 @@
+import { icono } from './icons.js';
 // Ayudantes de interfaz. Todo el texto se inserta con textContent/createTextNode: nunca innerHTML con datos.
 export function h(tag, props, ...hijos) {
   const el = document.createElement(tag);
@@ -51,8 +52,8 @@ export function medidor(m) {
     h('div', { class: 'barra', role: 'progressbar', 'aria-valuenow': Math.round(m.uso * 100), 'aria-valuemin': 0, 'aria-valuemax': 100 }, barra));
 }
 
-export const avisoLegal = () => h('div', { class: 'aviso-legal' },
-  '⚠ Herramienta de orientación referencial. No reemplaza a un contador colegiado ni constituye asesoría tributaria. ',
+export const avisoLegal = () => h('div', { class: 'aviso-legal ind' },
+  icono('alert-triangle'), ' Herramienta de orientación referencial. No reemplaza a un contador colegiado ni constituye asesoría tributaria. ',
   'Las reglas están en estado BORRADOR hasta su validación profesional. Verifica siempre en SUNAT.');
 
 // ---- Marca y tema -------------------------------------------------------------------------

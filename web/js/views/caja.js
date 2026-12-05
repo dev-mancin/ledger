@@ -51,7 +51,7 @@ export async function vistaCaja(ctx) {
         h('div', null, h('div', { class: 'mut' }, 'Renta neta estimada'), h('div', { class: 'grande' }, soles(r.renta_neta))),
         h('div', null, h('div', { class: 'mut' }, 'Impuesto anual'), h('div', { class: 'grande' }, soles(r.impuesto))),
         h('div', null, h('div', { class: 'mut' }, r.a_favor > 0 ? 'Saldo a favor' : 'Regularización a pagar'), h('div', { class: 'grande' }, soles(r.a_favor > 0 ? r.a_favor : r.a_pagar)))),
-      ...r.notas.map((n) => h('p', { class: 'mut' }, '• ', n)));
+      ...r.notas.map((n) => h('p', { class: 'mut nota' }, n)));
     };
     [iIng, iCos, iPag, iSal, iRet].forEach((i) => i.addEventListener('input', calc));
     calc();

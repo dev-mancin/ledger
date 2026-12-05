@@ -1,6 +1,7 @@
 // Panel personalizable: widgets que se reordenan arrastrando, cambian de ancho, se quitan a una bandeja y se vuelven a agregar.
 // La distribución se guarda en este navegador (por contribuyente). No se guarda ningún dato financiero en ella.
 import { h, toast } from '../ui.js';
+import { icono } from '../icons.js';
 import { cargarAnalisis, cargarGestion } from './comun.js';
 import { WIDGETS, VISIBLES, GRAFICOS_DEFECTO, TIPOS, construirMetricas, cuerpos } from './panel-widgets.js';
 import { dibujarMetrica } from './graficos.js';
@@ -8,7 +9,7 @@ import { dibujarMetrica } from './graficos.js';
 const ANCHO = { 3: '1/4', 4: '1/3', 6: '1/2', 8: '2/3', 12: 'Todo' };
 const reducido = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const anima = () => !reducido() && typeof Element.prototype.animate === 'function';
-const REBOTE = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
+const REBOTE = 'cubic-bezier(0.23, 1, 0.32, 1)';
 
 export async function vistaPanel(ctx) {
   if (ctx.panelAbort) ctx.panelAbort.abort();
@@ -32,11 +33,11 @@ export async function vistaPanel(ctx) {
     if (m.chart) {
       w.append(
         h('div', { class: 'widget-head' }, h('div', null, h('h3', { class: 'chart-title' }), h('small', { class: 'chart-note' })),
-          h('button', { type: 'button', class: 'icon-btn chart-cfg-btn', 'aria-label': 'Configurar gráfico', 'aria-expanded': 'false', title: 'Configurar gráfico' }, '⚙')),
+          h('button', { type: 'button', class: 'icon-btn chart-cfg-btn', 'aria-label': 'Configurar gráfico', 'aria-expanded': 'false', title: 'Configurar gráfico' }, icono('sliders'))),
         h('div', { class: 'chart-config' }),
         h('div', { class: 'widget-body' }, h('div', { class: 'chart-box' })));
     } else {
-      w.append(h('div', { class: 'widget-head' }, h('div', null, h('h3', null, h('span', { class: 'wicon', 'aria-hidden': 'true' }, m.icono), ' ', m.titulo))),
+      w.append(h('div', { class: 'widget-head' }, h('div', null, h('h3', null, h('span', { class: 'wicon' }, icono(m.icono)), ' ', m.titulo))),
         h('div', { class: 'widget-body' }, contenido[id]));
     }
     widgets[id] = w;
@@ -50,7 +51,7 @@ export async function vistaPanel(ctx) {
   const btnReset = h('button', { type: 'button', class: 'sec' }, 'Restablecer');
   const dash = h('div', { class: 'dash' },
     h('section', { class: 'page-head' }, h('div', null, h('h1', null, 'Panel'), h('p', { class: 'mut' }, `${ctx.actual.nombre} · ejercicio ${ctx.ejercicio}. Personaliza qué ves y dónde.`)), btnEditar),
-    h('div', { class: 'dash-toolbar', role: 'region', 'aria-label': 'Edición del panel' }, h('span', null, '🖐 Arrastra los widgets para reordenarlos, cambia su ancho o quítalos.'), h('span', { class: 'spacer' }), btnReset, btnListo),
+    h('div', { class: 'dash-toolbar', role: 'region', 'aria-label': 'Edición del panel' }, h('span', { class: 'ind' }, icono('move'), ' Arrastra los widgets para reordenarlos, cambia su ancho o quítalos.'), h('span', { class: 'spacer' }), btnReset, btnListo),
     h('div', { class: 'widget-tray', 'aria-live': 'polite' }, h('p', { class: 'tray-title' }, 'Widgets disponibles ', h('span', { class: 'mut' }, '— arrástralos al panel o haz clic para agregarlos')), tray),
     grid, store);
 
@@ -113,11 +114,11 @@ export async function vistaPanel(ctx) {
   function decorar(w) {
     const botones = spansDe(w).map((s) => h('button', { type: 'button', 'data-span': s, title: `Ancho ${ANCHO[s]}` }, ANCHO[s]));
     const barra = h('div', { class: 'widget-edit-bar' },
-      h('span', { class: 'grip', 'aria-hidden': 'true' }, '⠿'), h('span', { class: 'wtitle' }, w.dataset.title),
-      h('button', { type: 'button', class: 'icon-btn', 'data-mover': '-1', 'aria-label': 'Mover antes', title: 'Mover antes' }, '‹'),
-      h('button', { type: 'button', class: 'icon-btn', 'data-mover': '1', 'aria-label': 'Mover después', title: 'Mover después' }, '›'),
+      h('span', { class: 'grip', 'aria-hidden': 'true' }, icono('grip')), h('span', { class: 'wtitle' }, w.dataset.title),
+      h('button', { type: 'button', class: 'icon-btn', 'data-mover': '-1', 'aria-label': 'Mover antes', title: 'Mover antes' }, icono('chevron-left')),
+      h('button', { type: 'button', class: 'icon-btn', 'data-mover': '1', 'aria-label': 'Mover después', title: 'Mover después' }, icono('chevron-right')),
       h('span', { class: 'size-seg', role: 'group', 'aria-label': 'Ancho del widget' }, botones),
-      h('button', { type: 'button', class: 'icon-btn danger', 'data-quitar': '1', 'aria-label': 'Quitar widget', title: 'Quitar del panel' }, '✕'));
+      h('button', { type: 'button', class: 'icon-btn danger', 'data-quitar': '1', 'aria-label': 'Quitar widget', title: 'Quitar del panel' }, icono('x')));
     w.insertBefore(barra, w.firstChild); marcarAncho(w);
   }
   const marcarAncho = (w) => w.querySelectorAll('.size-seg button').forEach((b) => b.classList.toggle('on', b.dataset.span === w.dataset.span));
@@ -131,7 +132,7 @@ export async function vistaPanel(ctx) {
   function quitar(w) {
     const fin = () => { animarCambio(() => store.append(w)); pintarBandeja(); guardar(); };
     if (!anima()) { fin(); return; }
-    const a = w.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 1, transform: 'scale(1.04)', offset: 0.25 }, { opacity: 0, transform: 'scale(0.7)' }], { duration: 320, easing: 'ease-in', fill: 'forwards' });
+    const a = w.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.95)' }], { duration: 180, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' });
     a.onfinish = () => { fin(); a.cancel(); };
   }
   function agregar(w, abrirConfig) {
@@ -144,7 +145,7 @@ export async function vistaPanel(ctx) {
   function pintarBandeja() {
     const l = ocultos();
     tray.replaceChildren(...(l.length ? l.map((w, i) => {
-      const chip = h('button', { type: 'button', class: 'tray-chip', 'data-id': w.dataset.widget }, h('span', { 'aria-hidden': 'true' }, w.dataset.icon), h('span', null, w.dataset.title), h('span', { 'aria-hidden': 'true' }, '＋'));
+      const chip = h('button', { type: 'button', class: 'tray-chip', 'data-id': w.dataset.widget }, icono(w.dataset.icon), h('span', null, w.dataset.title), icono('plus'));
       chip.style.setProperty('--k', i);
       return chip;
     }) : [h('span', { class: 'tray-empty' }, 'Todos los widgets ya están en el panel.')]));
@@ -152,7 +153,7 @@ export async function vistaPanel(ctx) {
 
   // ---------------------------------------------------------------- arrastrar y soltar
   let arrastre = null;
-  const crearFantasma = (w) => { const g = h('div', { class: 'drag-ghost' }, h('span', { 'aria-hidden': 'true' }, w.dataset.icon), h('span', null, w.dataset.title)); document.body.append(g); return g; };
+  const crearFantasma = (w) => { const g = h('div', { class: 'drag-ghost' }, icono(w.dataset.icon), h('span', null, w.dataset.title)); document.body.append(g); return g; };
   const iniciarArrastre = (w, ev, desdeBandeja) => { arrastre = { w, id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, activo: false, desdeBandeja, fantasma: null }; };
   const dentroDeGrid = (x, y) => { const r = grid.getBoundingClientRect(); return x >= r.left - 40 && x <= r.right + 40 && y >= r.top - 40 && y <= r.bottom + 140; };
   function reubicar(x, y) {

@@ -38,7 +38,7 @@ export async function vistaInforme(ctx) {
     h('div', { class: 'fila sinimp' }, campo('Mes', selector), h('button', { onclick: () => window.print() }, 'Imprimir o guardar PDF'), h('button', { class: 'sec', onclick: csv }, 'Descargar Excel (CSV)')),
     h('div', { class: 'card' }, h('h2', null, `${p.nombre} · ${nombrePeriodo(sel)}`),
       h('div', { class: 'tablaw' }, h('table', null, h('tbody', null, doc.filas.map(([k, v]) => h('tr', null, h('th', { scope: 'row' }, k), h('td', { class: 'n' }, typeof v === 'number' ? soles(v) : String(v ?? ''))))))),
-      doc.advertencias.map((a) => h('p', { class: 'mut' }, '• ', a)),
+      doc.advertencias.map((a) => h('p', { class: 'mut nota' }, a)),
       rc ? h('p', { class: 'mut' }, `Compras revisadas: ${rc.filas.length} comprobantes.`) : null,
       h('p', { class: 'mut' }, 'Estimación referencial generada por Ledger. Verifica con tu contador y en SUNAT antes de declarar.')),
     graficos);

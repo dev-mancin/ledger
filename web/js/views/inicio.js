@@ -19,7 +19,7 @@ export async function vistaInicio(ctx) {
     if (ult) {
       tarjetas.push(h('div', { class: 'card' }, h('h3', null, `A pagar – ${nombrePeriodo(ult.periodo)}`), h('div', { class: 'grande' }, soles(ult.total)),
         h('ul', null, ult.conceptos.map((c) => h('li', null, `${c.texto}: ${soles(c.monto)}`))),
-        ult.advertencias.map((a) => h('p', { class: 'mut' }, '• ', a))));
+        ult.advertencias.map((a) => h('p', { class: 'mut nota' }, a))));
     }
   }
   if (perfil.ruc && /^[0-9]{11}$/.test(perfil.ruc)) {

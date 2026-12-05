@@ -1,4 +1,5 @@
 import { h, campo, soles, toast, nombrePeriodo } from '../ui.js';
+import { icono } from '../icons.js';
 import { TIPOS_DOC, validarCompra, resumenCompras, parsearSire, totalesVentasSire, rucValido, aISO } from '../engine/index.js';
 
 const NIVEL = { alto: 'etq mal', aviso: 'etq mal', info: 'etq' };
@@ -78,7 +79,7 @@ export async function vistaCompras(ctx) {
   const tabla = h('div', { class: 'card tablaw' }, h('h2', null, `Compras de ${nombrePeriodo(`${sel}`)}`), campo('Mes', mes),
     delMes.length ? h('table', null, h('thead', null, h('tr', null, ['Fecha', 'Documento', 'Proveedor', 'Base', 'IGV', 'Crédito fiscal', 'Observaciones', ''].map((t) => h('th', null, t)))),
       h('tbody', null, r.filas.map(({ compra: c, credito, hallazgos }) => h('tr', null,
-        h('td', null, c.fecha_emision), h('td', null, `${c.tipo_doc} ${c.serie}-${c.numero}`), h('td', null, c.ruc_proveedor, rucValido(c.ruc_proveedor) ? '' : ' ⚠'),
+        h('td', null, c.fecha_emision), h('td', null, `${c.tipo_doc} ${c.serie}-${c.numero}`), h('td', null, c.ruc_proveedor, rucValido(c.ruc_proveedor) ? '' : [' ', icono('alert-triangle', 'RUC no válido', 'ico-aviso')]),
         h('td', { class: 'n' }, soles(c.base)), h('td', { class: 'n' }, soles(c.igv)), h('td', null, h('span', { class: CRED[credito][0] }, CRED[credito][1])),
         h('td', null, hallazgos.map((x) => h('div', { class: 'mut' }, h('span', { class: NIVEL[x.nivel] }, x.nivel === 'info' ? 'dato' : 'alerta'), ' ', x.texto))),
         h('td', null, edita ? h('button', { class: 'sec', onclick: async () => { if (confirm('¿Quitar este comprobante?')) { await ctx.repo.borrarCompra(p.id, c.id); recargar(); } } }, 'Quitar') : null))))) : h('p', { class: 'mut' }, 'No hay comprobantes en este mes.'),

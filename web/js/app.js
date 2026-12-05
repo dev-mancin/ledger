@@ -1,4 +1,5 @@
 import { h, toast, avisoLegal, marcaLedger, botonTema } from './ui.js';
+import { icono } from './icons.js';
 import { repoLocal } from './data/repo-local.js';
 import { crearRepoSupabase, disponible } from './data/repo-supabase.js';
 import { crearCargador, aniosSelector, MENSAJE_PROVISIONAL } from './data/ejercicios.js';
@@ -99,7 +100,7 @@ function cascaron(titulo, contenido, ruta) {
     ctx.repo.modo === 'local' ? 'Salir del modo local' : 'Cerrar sesión');
   return [
     h('header', { class: 'top' }, marcaLedger(),
-      h('button', { type: 'button', class: 'menu-btn sec', 'aria-controls': 'menu-principal', 'aria-expanded': 'false', onclick: (e) => { const ab = menu.classList.toggle('abierto'); e.currentTarget.setAttribute('aria-expanded', ab ? 'true' : 'false'); } }, '☰ Menú'), menu, selector, anio, botonTema(), salir),
+      h('button', { type: 'button', class: 'menu-btn sec', 'aria-controls': 'menu-principal', 'aria-expanded': 'false', onclick: (e) => { const ab = menu.classList.toggle('abierto'); e.currentTarget.setAttribute('aria-expanded', ab ? 'true' : 'false'); } }, icono('menu'), ' Menú'), menu, selector, anio, botonTema(), salir),
     h('main', { id: 'principal' }, avisoLegal(), ctx.reglas.provisional ? h('div', { class: 'alerta aviso' }, h('b', null, 'Reglas provisionales'), MENSAJE_PROVISIONAL(ctx.reglas)) : null, contenido),
     h('footer', null, `Datos en: ${ctx.repo.modo === 'local' ? 'este navegador (modo local, no se comparte)' : 'la nube con aislamiento por contribuyente'}. `,
       h('a', { href: '#/reglas' }, 'Reglas y fuentes'), ' · ', h('a', { href: '#/legal' }, 'Privacidad y términos')),
@@ -124,7 +125,7 @@ async function route() {
     if (ruta === 'mfa') return raiz.replaceChildren(await vistaMfa(ctx));
     if (!RUTAS[ruta]) return ir('panel');
     if (ctx.sesion) await refrescar();
-    if (!ctx.sesion) return raiz.replaceChildren(h('main', { id: 'principal' }, h('p', null, h('a', { href: '#/acceso' }, '← Volver al acceso')), await RUTAS[ruta].v(ctx)));
+    if (!ctx.sesion) return raiz.replaceChildren(h('main', { id: 'principal' }, h('p', null, h('a', { href: '#/acceso', class: 'ind' }, icono('arrow-left'), ' Volver al acceso')), await RUTAS[ruta].v(ctx)));
     if (!ctx.actual && ruta !== 'perfil' && ruta !== 'legal' && ruta !== 'reglas') { toast('Primero crea tu perfil tributario: sin él no hay datos que mostrar.', true); return ir('perfil'); }
     const cuerpo = await RUTAS[ruta].v(ctx);
     raiz.replaceChildren(...cascaron(RUTAS[ruta].t, cuerpo, ruta));
