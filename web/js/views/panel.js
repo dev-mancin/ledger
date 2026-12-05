@@ -256,6 +256,13 @@ export async function vistaPanel(ctx) {
     selTipo.addEventListener('change', () => { config[id].tipo = selTipo.value; llenar(); dibujar(w); guardar(); });
     selMet.addEventListener('change', () => { config[id].metrica = selMet.value; dibujar(w); guardar(); });
   }
+  // La ventana de ajustes flota sobre el widget: se cierra al tocar fuera o con Escape.
+  const cerrarConfigs = (fuera) => dash.querySelectorAll('.chart-config.is-open').forEach((p) => {
+    if (fuera && (p.contains(fuera) || fuera.closest('.chart-cfg-btn'))) return;
+    p.classList.remove('is-open'); const b = p.closest('.widget').querySelector('.chart-cfg-btn'); if (b) b.setAttribute('aria-expanded', 'false');
+  });
+  document.addEventListener('pointerdown', (ev) => cerrarConfigs(ev.target), sig);
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') cerrarConfigs(null); }, sig);
   function alternarConfig(w, forzar) {
     const panel = w.querySelector('.chart-config');
     const abrir = typeof forzar === 'boolean' ? forzar : !panel.classList.contains('is-open');

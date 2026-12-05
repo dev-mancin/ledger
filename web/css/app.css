@@ -424,3 +424,10 @@ th:not(.n):not(.c){text-align:left}
 @media (max-width:640px){.tuto{left:12px;right:12px;bottom:12px;width:auto}.chip-demo{display:none}}
 @media print{.tuto{display:none}}
 .toast{bottom:auto;top:68px}
+
+/* ================================================================ Ajustes del widget: ventana flotante */
+.chart-config{position:absolute;top:50px;right:14px;z-index:25;width:min(320px,calc(100% - 28px));margin:0;padding:16px;gap:12px;background:var(--glass);border:1px solid var(--bd2);border-radius:12px;box-shadow:var(--shadow-pop);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);transform-origin:top right}
+.chart-config.is-open{display:grid;grid-template-columns:1fr;animation:abre .18s var(--ease-out)}
+@keyframes abre{from{opacity:0;transform:scale(.96) translateY(-4px)}to{opacity:1;transform:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.chart-config{background:var(--card)}}
+.chart-config{background:color-mix(in srgb,var(--card) 93%,transparent)}
