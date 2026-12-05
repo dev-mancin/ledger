@@ -62,8 +62,7 @@ export function medidor(m) {
 }
 
 export const avisoLegal = () => h('div', { class: 'aviso-legal ind' },
-  icono('alert-triangle'), ' Herramienta de orientación referencial. No reemplaza a un contador colegiado ni constituye asesoría tributaria. ',
-  'Las reglas están en estado BORRADOR hasta su validación profesional. Verifica siempre en SUNAT.');
+  icono('alert-triangle'), ' Herramienta de orientación referencial. No reemplaza a un contador colegiado ni constituye asesoría tributaria. Verifica siempre en SUNAT.');
 
 // ---- Marca y tema -------------------------------------------------------------------------
 const SVG_NS = 'http://www.w3.org/2000/svg';

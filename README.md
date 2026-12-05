@@ -2,7 +2,7 @@
 
 Orientación tributaria gratuita para **MYPES y personas naturales** en Perú: sugiere régimen (NRUS, RER, RMT, RG), calcula pagos mensuales, vigila límites, avisa vencimientos y cubre rentas 1ª–5ª. Roles: dueño y contador. La Clave SOL **nunca** se pide ni se guarda.
 
-> **Estado: BORRADOR, aún no apto para el público.** Las reglas deben validarse con un contador colegiado y los textos legales con un abogado antes de publicar. Ver [Antes de publicar al público](#antes-de-publicar-al-público).
+> **Estado del proyecto:** proyecto académico (nivel instituto). La web no muestra el estado de revisión; aquí se documenta. Ver [Estado de revisión](#estado-de-revisión).
 
 ## Cómo se ve
 - Diseño minimalista con **modo claro y oscuro**, menú lateral (se despliega al pasar el cursor, se puede fijar; en móvil es un cajón), iconos SVG y animaciones suaves que respetan `prefers-reduced-motion`.
@@ -69,11 +69,16 @@ El repositorio trae `vercel.json` (cabeceras de seguridad, `npm run build`, sali
 ### InfinityFree
 `npm run build` y sube **todo** `dist/` (incluido `.htaccess`) a `htdocs`; luego el paso 4 de arriba. El plan gratuito de Supabase pausa el proyecto tras 7 días sin actividad y no incluye copias de seguridad: exporta tus datos periódicamente.
 
+## Estado de revisión
+Esta información es **solo del repositorio**; la web no la muestra.
+- **Reglas tributarias:** todas las reglas que usa la app están reunidas en [`docs/Reglas-Ledger-2026.docx`](docs/Reglas-Ledger-2026.docx) (parámetros, regímenes, rentas, alertas, validador de compras, cronogramas, catálogo con norma y estado, y espacio para observaciones). Se regenera con `python scripts/generar-reglas-docx.py`. **Están pendientes de aprobación por un contador colegiado**; el documento está pensado para esa revisión. La plantilla de validación está en `docs/validacion-contador.md` y la matriz en `docs/matriz-reglas.md`.
+- **Textos legales** (`#/legal`: privacidad, términos y Ley 29733): **en revisión legal**.
+- Mientras tanto la web mantiene el aviso de «orientación referencial, no reemplaza a un contador».
+
 ## Antes de publicar al público
 - [ ] Probar los flujos con cuenta real en Supabase (registro, correo, TOTP, recuperar contraseña, invitar contador, eliminar cuenta).
 - [ ] Configurar *Site URL* / *Redirect URLs* y el correo (SMTP propio; el de prueba de Supabase está muy limitado).
-- [ ] Hacerte administrador y publicar las reglas 2026 desde `#/admin`.
-- [ ] Validación de un contador colegiado de `docs/matriz-reglas.md` (plantilla en `docs/validacion-contador.md`): libros del tramo 500–1,700 UIT, bancarización, crédito fiscal, detracciones, regularización anual.
-- [ ] Revisión legal de `#/legal` (Ley 29733; la región de Supabase es EE. UU.).
+- [ ] Aprobación del contador colegiado sobre `docs/Reglas-Ledger-2026.docx` (libros del tramo 500–1,700 UIT, bancarización, crédito fiscal, detracciones, regularización anual).
+- [ ] Cierre de la revisión legal de `#/legal` (Ley 29733; la región de Supabase es EE. UU.).
 - [ ] Probar el importador SIRE con un archivo real (solo se probó con muestras sintéticas).
 - Pendiente a futuro: sincronización SIRE de solo lectura con credenciales API del propio usuario; códigos de tributo para pago (sin verificar, no se muestran).

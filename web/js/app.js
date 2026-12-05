@@ -24,7 +24,7 @@ import { vistaCaja } from './views/caja.js';
 import { vistaCompras } from './views/compras.js';
 import { vistaInforme } from './views/informe.js';
 import { vistaCompartir } from './views/compartir.js';
-import { vistaReglas, vistaLegal } from './views/info.js';
+import { vistaLegal } from './views/info.js';
 
 const raiz = document.getElementById('raiz');
 const ctx = { repo: null, reglas: null, cronograma: null, cargador: null, anios: [], ejercicio: new Date().getFullYear(), consentido: false, contribuyentes: [], actual: null, sesion: null, ir, refrescar };
@@ -34,7 +34,7 @@ const RUTAS = {
   inicio: { t: 'Inicio · 3ª', v: vistaInicio }, resumen: { t: 'Resumen', v: vistaResumen }, fuentes: { t: 'Ingresos', v: vistaFuentes }, registros: { t: 'Registros', v: vistaRegistros },
   simulador: { t: 'Régimen 3ª', v: vistaSimulador }, trabajo: { t: '1ª · 4ª · 5ª', v: vistaTrabajo }, capital: { t: '2ª Capital', v: vistaCapital },
   calendario: { t: 'Obligaciones', v: vistaCalendario }, caja: { t: 'Caja e IGV', v: vistaCaja }, compras: { t: 'Compras', v: vistaCompras }, informe: { t: 'Informe', v: vistaInforme }, perfil: { t: 'Perfil', v: vistaPerfil },
-  admin: { t: 'Admin', v: vistaAdmin }, compartir: { t: 'Contador', v: vistaCompartir }, cuenta: { t: 'Cuenta', v: vistaCuenta }, reglas: { t: 'Reglas', v: vistaReglas }, legal: { t: 'Legal', v: vistaLegal },
+  admin: { t: 'Admin', v: vistaAdmin }, compartir: { t: 'Contador', v: vistaCompartir }, cuenta: { t: 'Cuenta', v: vistaCuenta }, legal: { t: 'Legal', v: vistaLegal },
 };
 
 function ir(ruta) { location.hash = `#/${ruta}`; }
@@ -138,7 +138,7 @@ function cascaron(titulo, contenido, ruta) {
   return [lateral, scrim, tuto, h('div', { class: 'app-main' }, barra,
     h('main', { id: 'principal' }, avisoLegal(), ctx.reglas.provisional ? h('div', { class: 'alerta aviso' }, h('b', null, 'Reglas provisionales'), MENSAJE_PROVISIONAL(ctx.reglas)) : null, contenido),
     h('footer', null, `Datos en: ${ctx.repo.modo === 'local' ? 'este navegador (modo local, no se comparte)' : 'la nube con aislamiento por contribuyente'}. `,
-      h('a', { href: '#/reglas' }, 'Reglas y fuentes'), ' · ', h('a', { href: '#/legal' }, 'Privacidad y términos')))];
+      h('a', { href: '#/legal' }, 'Privacidad y términos')))];
 }
 
 // Alinea cada encabezado con su columna: números a la derecha, casillas al centro, texto a la izquierda.
@@ -161,10 +161,10 @@ async function route() {
   const ruta = (location.hash.replace(/^#\//, '') || 'panel').split('?')[0];
   try {
     if (!ctx.sesion) ctx.sesion = await ctx.repo.sesion();
-    if (!ctx.sesion && !['acceso', 'legal', 'reglas'].includes(ruta)) return ir('acceso');
-    if (ctx.sesion && ctx.repo.modo === 'nube' && ctx.sesion.aal !== 'aal2' && !['mfa', 'legal', 'reglas'].includes(ruta)) return ir('mfa');
+    if (!ctx.sesion && !['acceso', 'legal'].includes(ruta)) return ir('acceso');
+    if (ctx.sesion && ctx.repo.modo === 'nube' && ctx.sesion.aal !== 'aal2' && !['mfa', 'legal'].includes(ruta)) return ir('mfa');
     if (ctx.sesion && ctx.repo.modo === 'nube' && ctx.sesion.aal === 'aal2' && sessionStorage.getItem('ledger_recuperando') && ruta !== 'nueva-clave') return ir('nueva-clave');
-    if (ctx.sesion && ctx.repo.modo === 'nube' && !ctx.consentido && !['consentimiento', 'legal', 'reglas', 'mfa', 'acceso'].includes(ruta)) {
+    if (ctx.sesion && ctx.repo.modo === 'nube' && !ctx.consentido && !['consentimiento', 'legal', 'mfa', 'acceso'].includes(ruta)) {
       ctx.consentido = await ctx.repo.tieneConsentimiento(VERSION_LEGAL);
       if (!ctx.consentido) return ir('consentimiento');
     }
@@ -176,7 +176,7 @@ async function route() {
     if (!RUTAS[ruta]) return ir('panel');
     if (ctx.sesion) await refrescar();
     if (!ctx.sesion) return raiz.replaceChildren(h('main', { id: 'principal' }, h('p', null, h('a', { href: '#/acceso', class: 'ind' }, icono('arrow-left'), ' Volver al acceso')), await RUTAS[ruta].v(ctx)));
-    if (!ctx.actual && ruta !== 'perfil' && ruta !== 'legal' && ruta !== 'reglas') { toast('Primero crea tu perfil tributario: sin él no hay datos que mostrar.', true); return ir('perfil'); }
+    if (!ctx.actual && ruta !== 'perfil' && ruta !== 'legal' ) { toast('Primero crea tu perfil tributario: sin él no hay datos que mostrar.', true); return ir('perfil'); }
     const cuerpo = await RUTAS[ruta].v(ctx);
     raiz.replaceChildren(...cascaron(RUTAS[ruta].t, cuerpo, ruta).filter(Boolean));
     alinearTablas(raiz);

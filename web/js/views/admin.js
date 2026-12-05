@@ -30,7 +30,7 @@ export async function vistaAdmin(ctx) {
       toast('Reglas publicadas.'); await recargar();
     } catch (err) { toast(err.message, true); }
   } }, h('h2', null, 'Publicar reglas de un ejercicio'),
-    h('p', { class: 'mut' }, 'El año de la regla sale de la fecha "vigente desde". Si hay varias versiones del mismo año, rige la más reciente. Usa "borrador" hasta que un contador las valide.'),
+    h('p', { class: 'mut' }, 'El año de la regla sale de la fecha "vigente desde". Si hay varias versiones del mismo año, rige la más reciente.'),
     h('div', { class: 'grid2' }, campo('Versión', version), campo('Vigente desde', desde), campo('Estado', estado)), campo('JSON', areaR),
     h('button', { type: 'submit' }, 'Validar y publicar'), salidaR);
 
