@@ -480,3 +480,12 @@ button.peligro{background:transparent;color:var(--rojo);border:1px solid var(--r
 @media (hover:hover){button.peligro:hover:not(:disabled){background:var(--rojo2);filter:none}}
 button svg{width:16px;height:16px;flex:0 0 auto}
 .admin-cont td{white-space:nowrap}.admin-cont td.acciones{white-space:normal}
+
+/* ===== Ojo para ver la contraseña ===== */
+.clave-wrap{position:relative;display:flex;align-items:center}
+.clave-wrap input{width:100%;padding-right:46px}
+button.ojo{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;min-height:0;padding:0;display:grid;place-items:center;background:transparent;border:0;box-shadow:none;color:var(--mut);border-radius:8px;transition:color .15s,background-color .15s}
+button.ojo svg{width:18px;height:18px}
+@media (hover:hover){button.ojo:hover:not(:disabled){background:var(--pri2);color:var(--pri);filter:none}}
+button.ojo:active{transform:translateY(-50%) scale(.94)}
+button.ojo:focus-visible{outline:2px solid var(--pri);outline-offset:1px}

@@ -35,8 +35,24 @@ export function toast(texto, mal = false) {
   setTimeout(() => t.remove(), mal ? 6000 : 3000);
 }
 
+/** Envuelve un campo de contraseña con un botón de ojo para mostrarla u ocultarla. */
+function conOjo(input) {
+  const ojo = h('button', { type: 'button', class: 'ojo', 'aria-label': 'Mostrar contraseña', 'aria-pressed': 'false', title: 'Mostrar contraseña' }, icono('eye'));
+  ojo.addEventListener('click', () => {
+    const ver = input.type === 'password';
+    input.type = ver ? 'text' : 'password';
+    ojo.replaceChildren(icono(ver ? 'eye-off' : 'eye'));
+    ojo.setAttribute('aria-pressed', String(ver));
+    const txt = ver ? 'Ocultar contraseña' : 'Mostrar contraseña';
+    ojo.setAttribute('aria-label', txt); ojo.title = txt;
+    input.focus();
+  });
+  return h('div', { class: 'clave-wrap' }, input, ojo);
+}
+
 export function campo(etiqueta, input, ayuda) {
-  return h('div', null, h('label', null, etiqueta, ayuda ? h('span', { class: 'ayuda' }, ayuda) : null), input);
+  const control = input && input.tagName === 'INPUT' && input.type === 'password' ? conOjo(input) : input;
+  return h('div', null, h('label', null, etiqueta, ayuda ? h('span', { class: 'ayuda' }, ayuda) : null), control);
 }
 
 export function alerta(a) {
