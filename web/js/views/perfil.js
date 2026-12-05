@@ -58,7 +58,7 @@ export async function vistaPerfil(ctx) {
   return h('div', null, h('h1', null, nuevo ? 'Crea tu perfil tributario' : 'Perfil tributario'),
     h('p', { class: 'mut' }, 'Nunca pedimos ni guardamos tu Clave SOL.'),
     !ctx.actual ? h('div', { class: 'alerta' }, h('b', null, 'Empieza creando tu perfil'), 'Las demás secciones (Panel, Registros, Caja…) se activan cuando exista un perfil.',
-      ctx.repo.modo === 'local' ? h('div', { class: 'fila' }, h('button', { type: 'button', onclick: async () => { try { const c = await cargarEjemplo(ctx.repo); sessionStorage.setItem('ledger_actual', c.id); toast('Datos de ejemplo cargados (ficticios).'); ctx.ir('panel'); } catch (e) { toast(e.message, true); } } }, 'Cargar datos de ejemplo')) : null) : null,
+      ctx.repo.modo === 'local' ? h('div', { class: 'fila' }, h('button', { type: 'button', onclick: async () => { try { const c = await cargarEjemplo(ctx.repo); sessionStorage.setItem('ledger_actual', c.id); localStorage.setItem('ledger:demo', c.id); sessionStorage.setItem('ledger:tutorial', '0'); toast('Demo lista: sigue la guía con datos ficticios.'); ctx.ir('panel'); } catch (e) { toast(e.message, true); } } }, 'Ver demo guiada con datos de ejemplo')) : null) : null,
     form,
     !nuevo && h('p', null, h('a', { href: '#/perfil?nuevo' }, '+ Agregar otro contribuyente')));
 }

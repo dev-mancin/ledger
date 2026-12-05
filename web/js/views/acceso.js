@@ -55,8 +55,8 @@ export function vistaAcceso(ctx, entrarLocal) {
 
   const local = h('div', { class: 'card' },
     h('h2', null, 'Probar sin cuenta'),
-    h('p', { class: 'mut' }, 'Modo local: tus datos se guardan solo en este navegador, no se envían a ningún servidor y no se pueden compartir con un contador.'),
-    h('div', { class: 'fila' }, h('button', { onclick: () => entrarLocal(true) }, 'Probar con datos de ejemplo'), h('button', { class: 'sec', onclick: () => entrarLocal(false) }, 'Usar modo local vacío')));
+    h('p', { class: 'mut' }, 'La demo guiada te enseña Ledger paso a paso con un negocio ficticio, en este navegador y sin enviar nada. Al terminar empiezas con tus propios datos. El modo local guarda tus datos solo aquí y no se pueden compartir con un contador.'),
+    h('div', { class: 'fila' }, h('button', { onclick: () => entrarLocal(true) }, 'Ver demo guiada'), h('button', { class: 'sec', onclick: () => entrarLocal(false) }, 'Empezar con mis datos (modo local)')));
 
   return [h('main', { id: 'principal', class: 'centro' }, h('div', { class: 'tema-flotante' }, botonTema()), marcaGrande(),
     h('div', { class: 'aviso-legal' }, 'Orientación tributaria referencial para MYPES y personas naturales (Perú). No reemplaza a un contador. Nunca te pediremos tu Clave SOL en esta pantalla.'),

@@ -1,5 +1,6 @@
-import { h, toast, avisoLegal, marcaLedger, botonTema } from './ui.js';
+import { h, toast, avisoLegal, logoMarca, botonTema } from './ui.js';
 import { icono } from './icons.js';
+import { montarTutorial, aplicarFocoTutorial, iniciarTutorial, cerrarTutorial } from './views/tutorial.js';
 import { repoLocal } from './data/repo-local.js';
 import { crearRepoSupabase, disponible } from './data/repo-supabase.js';
 import { crearCargador, aniosSelector, MENSAJE_PROVISIONAL } from './data/ejercicios.js';
@@ -84,27 +85,76 @@ async function refrescar() {
   if (ctx.actual) sessionStorage.setItem('ledger_actual', ctx.actual.id);
 }
 
+const ICONO_RUTA = { panel: 'layout', inicio: 'home', resumen: 'file-text', fuentes: 'layers', registros: 'table', simulador: 'scale', trabajo: 'briefcase', capital: 'landmark', calendario: 'calendar', caja: 'wallet', compras: 'cart', informe: 'bar-chart', perfil: 'user', compartir: 'users', cuenta: 'lock', admin: 'shield' };
+const GRUPOS_MENU = [['panel', 'inicio', 'resumen'], ['fuentes', 'registros', 'caja', 'compras', 'calendario', 'informe'], ['simulador', 'trabajo', 'capital'], ['perfil', 'compartir', 'cuenta', 'admin']];
+const raizHtml = document.documentElement;
+const enDemo = () => ctx.repo && ctx.repo.modo === 'local' && Boolean(localStorage.getItem('ledger:demo'));
+/** Cierra la demo: borra solo el contribuyente de ejemplo y lleva a crear el perfil propio. */
+async function terminarDemo() {
+  const id = localStorage.getItem('ledger:demo');
+  try { if (id) await ctx.repo.borrarContribuyente(id); } catch (e) { toast(e.message, true); return; }
+  localStorage.removeItem('ledger:demo'); cerrarTutorial(); sessionStorage.removeItem('ledger_actual'); ctx.actual = null;
+  toast('Demo cerrada. Crea tu perfil para empezar con tus datos.');
+  ir('perfil'); window.dispatchEvent(new HashChangeEvent('hashchange'));
+}
+let menuListo = false;
+
 function cascaron(titulo, contenido, ruta) {
-  const menu = h('nav', { class: 'menu', id: 'menu-principal', 'aria-label': 'Principal' },
-    Object.entries(RUTAS).filter(([k]) => !['legal', 'reglas'].includes(k) && (k !== 'admin' || ctx.esAdmin)).map(([k, r]) =>
-      h('a', { href: `#/${k}`, class: `${k === ruta ? 'act' : ''}${ctx.actual || k === 'perfil' ? '' : ' off'}`.trim(), title: ctx.actual || k === 'perfil' ? null : 'Primero crea tu perfil', 'aria-current': k === ruta ? 'page' : null }, r.t)));
+  raizHtml.classList.remove('nav-open');
+  if (!menuListo) { menuListo = true; document.addEventListener('keydown', (e) => { if (e.key === 'Escape') raizHtml.classList.remove('nav-open'); }); }
+  const habilitada = (k) => ctx.actual || k === 'perfil';
+  const grupos = GRUPOS_MENU.map((g) => g.filter((k) => RUTAS[k] && (k !== 'admin' || ctx.esAdmin))).filter((g) => g.length);
+  const menu = h('nav', { class: 'sidebar-nav', id: 'menu-principal', 'aria-label': 'Principal' },
+    grupos.map((g, i) => [i > 0 ? h('div', { class: 'nav-divider', role: 'presentation' }) : null,
+      h('ul', { class: 'nav-list' }, g.map((k) => h('li', null,
+        h('a', { href: `#/${k}`, class: `nav-item-link${k === ruta ? ' act' : ''}${habilitada(k) ? '' : ' off'}`, title: habilitada(k) ? RUTAS[k].t : 'Primero crea tu perfil', 'aria-current': k === ruta ? 'page' : null },
+          h('span', { class: 'nav-icon' }, icono(ICONO_RUTA[k] || 'info')), h('span', { class: 'nav-label' }, RUTAS[k].t)))))]));
   const selector = ctx.contribuyentes.length > 1 ? h('select', {
     'aria-label': 'Contribuyente', onchange: (e) => { sessionStorage.setItem('ledger_actual', e.target.value); route(); },
   }, ctx.contribuyentes.map((c) => h('option', { value: c.id, selected: ctx.actual && c.id === ctx.actual.id }, c.nombre))) : null;
   const anio = h('select', { 'aria-label': 'Ejercicio (año)', onchange: (e) => { ctx.ejercicio = Number(e.target.value); sessionStorage.setItem('ledger_ejercicio', String(ctx.ejercicio)); route(); } },
     ctx.anios.map((x) => h('option', { value: x, selected: x === ctx.ejercicio }, `Ejercicio ${x}`)));
-  const salir = h('button', { class: 'sec', onclick: async () => {
+  const salir = h('button', { type: 'button', class: 'icon-btn', 'aria-label': ctx.repo.modo === 'local' ? 'Salir del modo local' : 'Cerrar sesión', title: ctx.repo.modo === 'local' ? 'Salir del modo local' : 'Cerrar sesión', onclick: async () => {
     await ctx.repo.cerrarSesion(); ctx.sesion = null;
     if (ctx.repo.modo === 'local') { localStorage.removeItem('ledger_modo'); location.hash = '#/acceso'; location.reload(); } else ir('acceso');
-  } },
-    ctx.repo.modo === 'local' ? 'Salir del modo local' : 'Cerrar sesión');
-  return [
-    h('header', { class: 'top' }, marcaLedger(),
-      h('button', { type: 'button', class: 'menu-btn sec', 'aria-controls': 'menu-principal', 'aria-expanded': 'false', onclick: (e) => { const ab = menu.classList.toggle('abierto'); e.currentTarget.setAttribute('aria-expanded', ab ? 'true' : 'false'); } }, icono('menu'), ' Menú'), menu, selector, anio, botonTema(), salir),
+  } }, icono('log-out'));
+  const pin = h('button', { type: 'button', class: 'icon-btn nav-pin', 'aria-label': 'Mantener el menú abierto', title: 'Mantener el menú abierto', 'aria-pressed': raizHtml.classList.contains('nav-pinned') ? 'true' : 'false', onclick: (e) => {
+    const fijo = raizHtml.classList.toggle('nav-pinned');
+    try { localStorage.setItem('ledger:nav', fijo ? 'fijo' : 'auto'); } catch { /* sin almacenamiento */ }
+    e.currentTarget.setAttribute('aria-pressed', fijo ? 'true' : 'false'); e.currentTarget.blur();
+  } }, icono('pin'));
+  const nombre = ctx.actual ? ctx.actual.nombre : 'Sin perfil';
+  const lateral = h('aside', { class: 'sidebar', id: 'sidebar', 'aria-label': 'Menú principal' },
+    h('div', { class: 'sidebar-head' }, h('a', { class: 'brand', href: '#/panel', title: 'Ir al panel' }, h('span', { class: 'brand-mark' }, logoMarca()), h('span', { class: 'brand-text' }, 'ledger')), pin),
+    menu,
+    h('div', { class: 'sidebar-user' }, h('span', { class: 'user-avatar', title: nombre }, nombre.trim().slice(0, 1).toUpperCase() || 'L'),
+      h('span', { class: 'user-data' }, h('span', { class: 'user-name' }, nombre), h('span', { class: 'user-role' }, ctx.repo.modo === 'local' ? 'Modo local' : 'Cuenta en la nube')), salir));
+  const scrim = h('div', { class: 'nav-scrim', 'aria-hidden': 'true', onclick: () => raizHtml.classList.remove('nav-open') });
+  const barra = h('header', { class: 'topbar' },
+    h('button', { type: 'button', class: 'icon-btn nav-toggle', 'aria-label': 'Abrir menú', 'aria-controls': 'sidebar', onclick: () => raizHtml.classList.toggle('nav-open') }, icono('menu')),
+    h('span', { class: 'topbar-title' }, RUTAS[ruta].t),
+    h('div', { class: 'topbar-actions' }, enDemo() ? h('button', { type: 'button', class: 'sec chip-demo', title: 'Estás viendo datos de ejemplo', onclick: () => { iniciarTutorial(0); location.hash = '#/panel'; window.dispatchEvent(new HashChangeEvent('hashchange')); } }, 'Demo · ver guía') : null, selector, anio, botonTema()));
+  const tuto = enDemo() ? montarTutorial({ terminar: terminarDemo }) : null;
+  return [lateral, scrim, tuto, h('div', { class: 'app-main' }, barra,
     h('main', { id: 'principal' }, avisoLegal(), ctx.reglas.provisional ? h('div', { class: 'alerta aviso' }, h('b', null, 'Reglas provisionales'), MENSAJE_PROVISIONAL(ctx.reglas)) : null, contenido),
     h('footer', null, `Datos en: ${ctx.repo.modo === 'local' ? 'este navegador (modo local, no se comparte)' : 'la nube con aislamiento por contribuyente'}. `,
-      h('a', { href: '#/reglas' }, 'Reglas y fuentes'), ' · ', h('a', { href: '#/legal' }, 'Privacidad y términos')),
-  ];
+      h('a', { href: '#/reglas' }, 'Reglas y fuentes'), ' · ', h('a', { href: '#/legal' }, 'Privacidad y términos')))];
+}
+
+// Alinea cada encabezado con su columna: números a la derecha, casillas al centro, texto a la izquierda.
+function alinearTablas(raizDom) {
+  for (const tabla of raizDom.querySelectorAll('table')) {
+    const ths = [...tabla.querySelectorAll('thead th')];
+    const fila = tabla.querySelector('tbody tr');
+    if (!fila || !ths.length) continue;
+    const tds = [...fila.children];
+    ths.forEach((th, i) => {
+      const td = tds[i]; if (!td) return;
+      th.classList.remove('n', 'c');
+      if (td.classList.contains('n')) th.classList.add('n');
+      else if (td.querySelector('input[type=checkbox]') && td.children.length === 1) { th.classList.add('c'); td.classList.add('c'); }
+    });
+  }
 }
 
 async function route() {
@@ -128,7 +178,9 @@ async function route() {
     if (!ctx.sesion) return raiz.replaceChildren(h('main', { id: 'principal' }, h('p', null, h('a', { href: '#/acceso', class: 'ind' }, icono('arrow-left'), ' Volver al acceso')), await RUTAS[ruta].v(ctx)));
     if (!ctx.actual && ruta !== 'perfil' && ruta !== 'legal' && ruta !== 'reglas') { toast('Primero crea tu perfil tributario: sin él no hay datos que mostrar.', true); return ir('perfil'); }
     const cuerpo = await RUTAS[ruta].v(ctx);
-    raiz.replaceChildren(...cascaron(RUTAS[ruta].t, cuerpo, ruta));
+    raiz.replaceChildren(...cascaron(RUTAS[ruta].t, cuerpo, ruta).filter(Boolean));
+    alinearTablas(raiz);
+    aplicarFocoTutorial();
     document.title = `${RUTAS[ruta].t} · Ledger`;
     window.scrollTo(0, 0);
   } catch (e) {
@@ -142,8 +194,8 @@ async function entrarModoLocal(conEjemplo = false) {
   localStorage.setItem('ledger_modo', 'local');
   ctx.sesion = await ctx.repo.sesion();
   if (conEjemplo === true && !(await ctx.repo.listarContribuyentes()).length) {
-    try { const c = await cargarEjemplo(ctx.repo); sessionStorage.setItem('ledger_actual', c.id); toast('Datos de ejemplo cargados (ficticios).'); } catch (e) { toast(e.message, true); }
-  }
+    try { const c = await cargarEjemplo(ctx.repo); sessionStorage.setItem('ledger_actual', c.id); localStorage.setItem('ledger:demo', c.id); iniciarTutorial(0); toast('Demo lista: sigue la guía con datos ficticios.'); } catch (e) { toast(e.message, true); }
+  } else if (conEjemplo === true && localStorage.getItem('ledger:demo')) iniciarTutorial(0);
   ir('panel');
 }
 
