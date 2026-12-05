@@ -1,4 +1,4 @@
-import { h, soles, alerta, medidor, fechaLarga, nombrePeriodo } from '../ui.js';
+import { h, soles, alerta, alertasAgrupadas, medidor, fechaLarga, nombrePeriodo } from '../ui.js';
 import { NOMBRES_REGIMEN, vencimientos, proximos, diasHasta, aISO, tieneTerceraCategoria } from '../engine/index.js';
 import { cargarAnalisis, vencimientosOficiales, cargarGestion } from './comun.js';
 
@@ -37,7 +37,7 @@ export async function vistaInicio(ctx) {
     !fuentes.length && perfil.tipo_persona !== 'juridica' && h('div', { class: 'alerta' }, h('b', null, 'Cuéntanos de dónde vienen tus ingresos'), 'Con eso Ledger deduce tus rentas (1ª a 5ª). ', h('a', { href: '#/fuentes' }, 'Agregar fuentes de ingreso')),
     !registros.length && h('div', { class: 'alerta' }, h('b', null, 'Aún no hay registros'), 'Registra tus ventas y compras mensuales (o impórtalas de un archivo) para ver cálculos y alertas. ', h('a', { href: '#/registros' }, 'Ir a registros')),
     h('div', { class: 'grid' }, tarjetas),
-    avisos.length ? h('div', null, h('h2', null, 'Avisos de vencimiento'), avisos.map(alerta), h('a', { href: '#/calendario' }, 'Marcar declaraciones y pagos')) : null,
+    avisos.length ? h('div', null, h('h2', null, 'Avisos de vencimiento'), alertasAgrupadas(avisos), h('a', { href: '#/calendario' }, 'Marcar declaraciones y pagos')) : null,
     res.alertas.length ? h('div', null, h('h2', null, 'Alertas'), res.alertas.map(alerta)) : null,
     res.medidores.length ? h('div', { class: 'card' }, h('h2', null, 'Límites de tu régimen'), res.medidores.map(medidor)) : null);
 }

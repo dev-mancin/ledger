@@ -43,6 +43,15 @@ export function alerta(a) {
   return h('div', { class: `alerta ${a.nivel}`, role: a.nivel === 'critico' ? 'alert' : null }, h('b', null, a.titulo), a.detalle);
 }
 
+// Agrupa avisos con el mismo texto (p. ej. varias declaraciones vencidas) en un solo aviso con lista.
+export function alertasAgrupadas(avisos) {
+  const grupos = new Map();
+  for (const a of avisos) { const k = `${a.nivel}|${a.detalle}`; if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(a); }
+  return [...grupos.values()].map((g) => g.length === 1 ? alerta(g[0])
+    : h('div', { class: `alerta ${g[0].nivel}`, role: g[0].nivel === 'critico' ? 'alert' : null }, h('b', null, `${g.length} avisos de vencimiento`),
+      h('ul', { class: 'lista-aviso' }, g.map((x) => h('li', null, x.titulo))), g[0].detalle));
+}
+
 export function medidor(m) {
   const uso = Math.min(m.uso, 1);
   const barra = h('i');

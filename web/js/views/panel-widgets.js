@@ -1,5 +1,5 @@
 // Catálogo de widgets del panel: metadatos, métricas de los gráficos y el contenido de cada widget.
-import { h, soles, alerta, medidor, nombrePeriodo, fechaLarga, MESES } from '../ui.js';
+import { h, soles, alerta, alertasAgrupadas, medidor, nombrePeriodo, fechaLarga, MESES } from '../ui.js';
 import { NOMBRES_REGIMEN, cajaYReserva, detectarInconsistencias, resumenCompras, diasHasta, aISO, tieneTerceraCategoria } from '../engine/index.js';
 
 /** Orden por defecto: visibles y guardados en la bandeja. span = ancho en columnas de 12. */
@@ -70,7 +70,7 @@ export function cuerpos(d) {
     'kpi-caja': kpi(negocio ? soles(caja.disponible) : '—', negocio ? `Caja ${soles(caja.caja)} · reservado ${soles(caja.reserva_en_caja)}` : 'Solo para negocios', '#/caja'),
     'kpi-proximo': kpi(siguiente ? fechaLarga(siguiente.vence) : '—', siguiente ? `Declarar ${nombrePeriodo(siguiente.periodo)} · en ${diasHasta(siguiente.vence, hoyISO)} días` : perfil.ruc ? 'Sin vencimientos pendientes' : 'Agrega tu RUC en el perfil', '#/calendario'),
     'kpi-regimen': kpi(perfil.regimen_actual ? NOMBRES_REGIMEN[perfil.regimen_actual] : 'Sin definir', res.comparacion.recomendado ? `Más económico estimado: ${NOMBRES_REGIMEN[res.comparacion.recomendado]}` : 'Compara en Régimen 3ª', '#/simulador'),
-    avisos: h('div', null, ...lista(avisos.map(alerta), 'Sin vencimientos en los próximos 5 días ni atrasados.'), h('a', { href: '#/calendario' }, 'Marcar declaraciones y pagos')),
+    avisos: h('div', null, ...lista(alertasAgrupadas(avisos), 'Sin vencimientos en los próximos 5 días ni atrasados.'), h('a', { href: '#/calendario' }, 'Marcar declaraciones y pagos')),
     pendientes: h('div', null, ...lista(pendientes.slice(-6).reverse().map((v) => h('p', null, h('b', null, nombrePeriodo(v.periodo)), ` · vence ${fechaLarga(v.vence)}`)), 'Todo declarado hasta el mes pasado.')),
     alertas: h('div', null, ...lista(res.alertas.slice(0, 4).map(alerta), 'Sin alertas por ahora.'), res.alertas.length > 4 ? h('a', { href: '#/inicio' }, `Ver las ${res.alertas.length} alertas`) : null),
     limites: h('div', null, ...lista(res.medidores.map(medidor), 'Los límites aparecen cuando defines tu régimen en el perfil.')),

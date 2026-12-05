@@ -1,4 +1,4 @@
-import { h, fechaLarga, nombrePeriodo, toast, soles } from '../ui.js';
+import { h, fechaLarga, nombrePeriodo, toast, soles, alertasAgrupadas } from '../ui.js';
 import { vencimientos, diasHasta, aISO, columnaPorRuc, calendarioDoble, generarICS, avisosVencimiento, librosObligatorios, tieneTerceraCategoria } from '../engine/index.js';
 import { cargarAnalisis } from './comun.js';
 
@@ -57,7 +57,7 @@ export async function vistaCalendario(ctx) {
 
   return h('div', null, h('h1', null, `Obligaciones ${ctx.ejercicio}`),
     h('p', { class: 'mut' }, `Columna del cronograma: ${col === 'BC' ? 'Buenos Contribuyentes' : `último dígito del RUC ${col}`}. Fuentes: ${ctx.cronograma.fuente}${ctx.cronogramaRegistros ? `; ${ctx.cronogramaRegistros.fuente}` : ''}. `, h('a', { href: ctx.cronograma.url, target: '_blank', rel: 'noopener noreferrer' }, 'Ver en SUNAT')),
-    avisos.length ? h('div', null, avisos.map((a) => h('div', { class: `alerta ${a.nivel}` }, h('b', null, a.titulo), a.detalle))) : h('div', { class: 'alerta exito' }, 'No tienes declaraciones por vencer en los próximos 5 días ni vencidas pendientes.'),
+    avisos.length ? h('div', null, alertasAgrupadas(avisos)) : h('div', { class: 'alerta exito' }, 'No tienes declaraciones por vencer en los próximos 5 días ni vencidas pendientes.'),
     h('div', { class: 'card tablaw' },
       h('h2', null, 'Calendario doble: declaración y registros electrónicos'),
       h('p', { class: 'mut' }, 'Marca cada periodo cuando declares y pagues. Un mes "sin movimiento" también se declara (en cero) y deja de avisar. Los registros electrónicos tienen su propio plazo máximo de atraso.'),

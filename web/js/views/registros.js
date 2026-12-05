@@ -4,6 +4,7 @@ import { aISO } from '../engine/index.js';
 
 const COLS = ['ingresos', 'compras', 'igv_ventas', 'igv_compras', 'gastos', 'ingresos_4ta', 'retenciones_4ta', 'ingresos_5ta', 'alquileres_1ra', 'intereses', 'regalias', 'dividendos', 'alquiler_muebles', 'ganancia_capital', 'retenciones_2da', 'retenciones_igv', 'percepciones_igv', 'detracciones_depositadas', 'detracciones_usadas'];
 const NOMBRE = { ingresos: 'Ventas netas (sin IGV)', compras: 'Compras netas (sin IGV)', igv_ventas: 'IGV de ventas', igv_compras: 'IGV de compras', gastos: 'Gastos deducibles', ingresos_4ta: 'Ingresos 4ª (honorarios)', retenciones_4ta: 'Retenciones 4ª', ingresos_5ta: 'Ingresos 5ª (planilla)', alquileres_1ra: 'Alquileres 1ª', intereses: 'Intereses 2ª', regalias: 'Regalías 2ª', dividendos: 'Dividendos 2ª', alquiler_muebles: 'Alquiler de bienes muebles 2ª', ganancia_capital: 'Ganancia de capital 2ª (venta de inmuebles o valores)', retenciones_2da: 'Retenciones que te hicieron 2ª', retenciones_igv: 'IGV que te retuvieron (clientes agentes)', percepciones_igv: 'IGV percibido en tus compras', detracciones_depositadas: 'Detracciones depositadas a tu cuenta (Banco de la Nación)', detracciones_usadas: 'Detracciones que usaste para pagar tributos' };
+const CORTO = { ingresos: 'Ventas', compras: 'Compras', igv_ventas: 'IGV ventas', igv_compras: 'IGV compras', gastos: 'Gastos', ingresos_4ta: 'Ingresos 4ª', retenciones_4ta: 'Retenciones 4ª', ingresos_5ta: 'Ingresos 5ª', alquileres_1ra: 'Alquileres 1ª', intereses: 'Intereses', regalias: 'Regalías', dividendos: 'Dividendos', alquiler_muebles: 'Alq. muebles', ganancia_capital: 'Ganancia capital', retenciones_2da: 'Retenciones 2ª', retenciones_igv: 'Ret. IGV', percepciones_igv: 'Percep. IGV', detracciones_depositadas: 'Detr. depositadas', detracciones_usadas: 'Detr. usadas' };
 const MAX_FILAS = 600;
 
 function parsearCSV(texto) {
@@ -82,8 +83,8 @@ export async function vistaRegistros(ctx) {
 
   const tabla = h('div', { class: 'card' }, h('h2', null, 'Meses registrados'),
     registros.length ? h('div', { class: 'tablaw' }, h('table', null,
-      h('thead', null, h('tr', null, h('th', null, 'Mes'), visibles.map((c) => h('th', { class: 'n' }, NOMBRE[c])), edita && h('th'))),
-      h('tbody', null, [...registros].reverse().map((r) => h('tr', null, h('td', null, nombrePeriodo(r.periodo)), visibles.map((c) => h('td', { class: 'n' }, r[c] == null ? '—' : soles(r[c]))),
+      h('thead', null, h('tr', null, h('th', null, 'Mes'), visibles.map((c) => h('th', { class: 'n', title: NOMBRE[c] }, CORTO[c])), edita && h('th'))),
+      h('tbody', null, [...registros].reverse().map((r) => h('tr', null, h('td', null, nombrePeriodo(r.periodo)), visibles.map((c) => h('td', { class: 'n' }, r[c] == null || r[c] === 0 ? '—' : soles(r[c]))),
         edita && h('td', null, h('button', { class: 'sec', onclick: async () => { if (confirm(`¿Borrar ${nombrePeriodo(r.periodo)}?`)) { await ctx.repo.borrarRegistro(ctx.actual.id, r.periodo); recargar(); } } }, 'Borrar'))))))) : h('p', { class: 'mut' }, 'Todavía no hay meses registrados.'),
     h('button', { class: 'sec sinimp', onclick: csv, disabled: !registros.length }, 'Exportar CSV'));
 
