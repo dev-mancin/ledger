@@ -1,4 +1,4 @@
-import { h, campo, toast, marcaGrande, botonTema, appEnDesarrollo } from '../ui.js';
+import { h, campo, toast, marcaGrande, botonTema, appEnDesarrollo, bannerAnuncios } from '../ui.js';
 import { icono } from '../icons.js';
 import { VERSION_LEGAL } from '../data/legal.js';
 
@@ -62,7 +62,7 @@ export function vistaAcceso(ctx, entrarLocal) {
   const descarga = h('div', { class: 'card descarga' }, h('div', { class: 'descarga-txt' }, h('h2', null, 'Ledger en tu celular'), h('p', { class: 'mut' }, 'Lleva tu orientación tributaria a todas partes.')),
     h('button', { type: 'button', class: 'sec', onclick: appEnDesarrollo }, icono('download'), 'Descargar la app'));
 
-  return [h('main', { id: 'principal', class: 'centro' }, h('div', { class: 'tema-flotante' }, botonTema()), marcaGrande(),
+  return [h('main', { id: 'principal', class: 'centro' }, h('div', { class: 'tema-flotante' }, botonTema()), marcaGrande(), bannerAnuncios(ctx.anuncios),
     h('div', { class: 'aviso-legal' }, 'Orientación tributaria referencial para MYPES y personas naturales (Perú). No reemplaza a un contador. Nunca te pediremos tu Clave SOL en esta pantalla.'),
     nube ? [titulo, form] : h('div', { class: 'alerta aviso' }, h('b', null, 'La nube no está configurada'), 'Solo está disponible el modo local. Completa js/config.js para activar cuentas.'),
     local, descarga,

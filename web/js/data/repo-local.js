@@ -10,6 +10,7 @@ export const repoLocal = {
   requiereCuenta: false,
   async sesion() { return { email: 'modo local', aal: 'local' }; },
   async cerrarSesion() {},
+  async anunciosVigentes() { return []; },
   async listarContribuyentes() { return leer().contribuyentes.map((c) => ({ ...c, mi_rol: 'dueno', permiso: 'edicion' })); },
   async guardarContribuyente(p) {
     const d = leer();

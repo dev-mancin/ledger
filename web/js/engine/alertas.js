@@ -2,7 +2,7 @@ import { num, r2, NOMBRES_REGIMEN } from './util.js';
 import { cuandoPuedeCambiar, TEXTO_CAMBIO, ORDEN_REGIMENES } from './comparar.js';
 import { estadoSuspension } from './calculo.js';
 
-const nivelPorUso = (uso) => (uso >= 1 ? 'critico' : uso >= 0.9 ? 'alto' : uso >= 0.7 ? 'aviso' : 'ok');
+const nivelPorUso = (uso, a = {}) => (uso >= 1 ? 'critico' : uso >= (a.umbral_alto ?? 0.9) ? 'alto' : uso >= (a.umbral_aviso ?? 0.7) ? 'aviso' : 'ok');
 
 /** Medidores de límites del régimen actual: cada uno con valor, límite, uso (0-1+) y nivel. */
 export function medidoresLimites(regimen, perfil, acum, reglas) {
@@ -10,7 +10,7 @@ export function medidoresLimites(regimen, perfil, acum, reglas) {
   const uit = reglas.uit;
   const add = (id, texto, valor, limite, extra = {}) => {
     const uso = limite > 0 ? num(valor) / limite : 0;
-    m.push({ id, texto, valor: r2(valor), limite, uso, nivel: nivelPorUso(uso), ...extra });
+    m.push({ id, texto, valor: r2(valor), limite, uso, nivel: nivelPorUso(uso, reglas.alertas), ...extra });
   };
   if (regimen === 'NRUS') {
     const n = reglas.nrus;

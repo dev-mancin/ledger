@@ -182,7 +182,7 @@ export function validarCompra(c, reglas) {
   if (/^\d{4}-\d{2}$/.test(emision) && /^\d{4}-\d{2}$/.test(periodo)) {
     const d = mesesEntre(emision, periodo);
     if (d < 0) add('alto', 'fecha_posterior', 'El comprobante tiene fecha de emisión posterior al periodo en que lo registras.');
-    else if (d > 12) { sinCredito = true; add('alto', 'fuera_de_plazo', 'Pasaron más de 12 meses desde su emisión: ya no puedes usar el crédito fiscal (art. 2 Ley 29215).'); }
+    else if (d > (reglas.credito_fiscal_meses ?? 12)) { sinCredito = true; add('alto', 'fuera_de_plazo', `Pasaron más de ${reglas.credito_fiscal_meses ?? 12} meses desde su emisión: ya no puedes usar el crédito fiscal (art. 2 Ley 29215).`); }
   }
   if (c.relacionado_giro === false) { sinCredito = true; add('alto', 'fuera_de_giro', 'No está relacionado con tu giro del negocio: el IGV no es crédito fiscal ni el gasto es deducible.'); }
   else if (c.relacionado_giro == null || c.relacionado_giro === '') add('info', 'giro_pendiente', 'Indica si la compra está relacionada con tu giro (principio de causalidad).');

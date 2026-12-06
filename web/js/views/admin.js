@@ -1,6 +1,8 @@
 import { h, campo, toast } from '../ui.js';
 import { icono } from '../icons.js';
 import { validarReglas, validarCronograma } from '../data/validacion.js';
+import { editorReglas, editorCronograma } from './admin-reglas.js';
+import { errorDeClave } from './acceso.js';
 
 const MAX = 200000;
 const dia = (x) => (x ? String(x).slice(0, 10) : '—');
@@ -12,9 +14,10 @@ const parse = (t) => {
 const ETQ_ACCION = {
   admin_otorgado: 'Administrador otorgado', admin_quitado: 'Administrador quitado', usuario_bloqueado: 'Usuario bloqueado', usuario_desbloqueado: 'Usuario desbloqueado',
   usuario_eliminado: 'Usuario eliminado', reglas_insert: 'Reglas publicadas', reglas_update: 'Reglas editadas', reglas_delete: 'Reglas eliminadas',
+  anuncio_insert: 'Anuncio publicado', anuncio_update: 'Anuncio editado', anuncio_delete: 'Anuncio eliminado',
   cronograma_insert: 'Cronograma publicado', cronograma_update: 'Cronograma editado', cronograma_delete: 'Cronograma eliminado',
 };
-const PESTANAS = [['resumen', 'Resumen', 'home'], ['usuarios', 'Usuarios', 'users'], ['reglas', 'Reglas', 'file-text'], ['cronogramas', 'Cronogramas', 'calendar'], ['bitacora', 'Bitácora', 'list']];
+const PESTANAS = [['resumen', 'Resumen', 'home'], ['usuarios', 'Usuarios', 'users'], ['reglas', 'Reglas', 'file-text'], ['cronogramas', 'Cronogramas', 'calendar'], ['anuncios', 'Anuncios', 'info'], ['bitacora', 'Bitácora', 'list'], ['acceso', 'Mi acceso', 'user']];
 let pestanaActual = 'resumen';
 
 const tabla = (cab, filas, vacio = 'Sin datos.') => (filas.length
@@ -72,7 +75,7 @@ export async function vistaAdmin(ctx) {
       h('p', { class: 'mut' }, `${lista.length} usuario(s). Máximo 500 más recientes.`));
   }
 
-  async function reglas() {
+  async function reglasJson() {
     const versiones = await repo.reglasPublicadas();
     const version = h('input', { placeholder: '2027.1', maxlength: 20, required: true });
     const desde = h('input', { type: 'date', required: true });
@@ -109,7 +112,7 @@ export async function vistaAdmin(ctx) {
       form);
   }
 
-  async function cronogramas() {
+  async function cronogramasJson() {
     const lista = await repo.cronogramasPublicados();
     const anio = h('input', { type: 'number', min: 2020, max: 2100, required: true });
     const area = h('textarea', { rows: 10, spellcheck: 'false', placeholder: 'Pega aquí el JSON del cronograma (12 periodos × 7 fechas) o pulsa «Editar»' });
@@ -133,6 +136,75 @@ export async function vistaAdmin(ctx) {
       form);
   }
 
+  const deps = { repo, ctx, accion, btn, recargar: recargarReglas, refrescar: () => mostrar(pestanaActual) };
+  const avanzado = (t, nodo) => h('details', { class: 'card avanzado' }, h('summary', null, t), nodo);
+  async function reglas() {
+    return h('div', null, h('div', { class: 'alerta' }, 'Los cambios rigen para todos los usuarios en el siguiente minuto: las fórmulas de cada sección usan estos valores.'),
+      await editorReglas(deps), avanzado('Avanzado: versiones y JSON', await reglasJson()));
+  }
+  async function cronogramas() {
+    return h('div', null, await editorCronograma(deps), avanzado('Avanzado: JSON', await cronogramasJson()));
+  }
+
+  async function anuncios() {
+    const lista = await repo.adminAnuncios();
+    const ahora = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const local = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    let editando = null;
+    const titulo = h('input', { maxlength: 120, required: true });
+    const mensaje = h('textarea', { rows: 3, maxlength: 1000, required: true });
+    const nivel = h('select', null, [['info', 'Información'], ['aviso', 'Aviso'], ['importante', 'Importante']].map(([v, t]) => h('option', { value: v }, t)));
+    const inicia = h('input', { type: 'datetime-local', required: true, value: local(ahora) });
+    const termina = h('input', { type: 'datetime-local' });
+    const activo = h('input', { type: 'checkbox', checked: true });
+    const titForm = h('h2', null, 'Nuevo anuncio');
+    const form = h('form', { class: 'card', onsubmit: async (e) => {
+      e.preventDefault();
+      try {
+        await repo.adminGuardarAnuncio({ id: editando, titulo: titulo.value.trim(), mensaje: mensaje.value.trim(), nivel: nivel.value,
+          inicia_en: new Date(inicia.value).toISOString(), termina_en: termina.value ? new Date(termina.value).toISOString() : null, activo: activo.checked });
+        ctx.anunciosEn = 0; toast(editando ? 'Anuncio actualizado.' : 'Anuncio publicado: lo verán todos los usuarios.'); await mostrar('anuncios');
+      } catch (err) { toast(err.message, true); }
+    } }, titForm, h('p', { class: 'mut' }, 'Se muestra como aviso en la app y en la pantalla de acceso, mientras esté activo y dentro de las fechas. Cada usuario puede ocultarlo.'),
+      campo('Título', titulo), campo('Mensaje', mensaje),
+      h('div', { class: 'grid2' }, campo('Tipo', nivel), campo('Desde', inicia), campo('Hasta (opcional)', termina)),
+      h('label', { class: 'chk' }, activo, h('span', null, 'Activo')),
+      h('div', { class: 'fila' }, h('button', { type: 'submit' }, 'Guardar anuncio'), btn('Cancelar edición', () => mostrar('anuncios'))));
+    const editar = (x) => {
+      editando = x.id; titForm.textContent = 'Editar anuncio'; titulo.value = x.titulo; mensaje.value = x.mensaje; nivel.value = x.nivel;
+      inicia.value = local(new Date(x.inicia_en)); termina.value = x.termina_en ? local(new Date(x.termina_en)) : ''; activo.checked = x.activo;
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    const vigente = (x) => x.activo && new Date(x.inicia_en) <= ahora && (!x.termina_en || new Date(x.termina_en) > ahora);
+    return h('div', null, form, tabla([{ t: 'Título' }, { t: 'Tipo' }, { t: 'Estado' }, { t: 'Desde' }, { t: 'Hasta' }, { t: 'Acciones' }],
+      lista.map((x) => h('tr', null, h('td', null, x.titulo), h('td', null, x.nivel), h('td', null, vigente(x) ? h('span', { class: 'etq' }, 'Visible') : h('span', { class: 'etq mal' }, x.activo ? 'Fuera de fechas' : 'Oculto')),
+        h('td', null, fecha(x.inicia_en)), h('td', null, fecha(x.termina_en)),
+        h('td', null, h('div', { class: 'fila' }, btn('Editar', () => editar(x), 'sec', 'edit'),
+          btn('Eliminar', () => accion(async () => { await repo.adminEliminarAnuncio(x.id); ctx.anunciosEn = 0; }, 'Anuncio eliminado.', `¿Eliminar el anuncio «${x.titulo}»?`), 'peligro', 'trash'))))),
+      'Todavía no hay anuncios.'));
+  }
+
+  async function acceso() {
+    const actual = h('input', { type: 'password', autocomplete: 'current-password', maxlength: 128 });
+    const nueva = h('input', { type: 'password', autocomplete: 'new-password', maxlength: 128 });
+    const repite = h('input', { type: 'password', autocomplete: 'new-password', maxlength: 128 });
+    return h('div', null,
+      h('div', { class: 'card' }, h('p', null, 'Sesión de administrador: ', h('b', null, (ctx.sesion && ctx.sesion.email) || '—')),
+        h('div', { class: 'fila' }, btn('Cerrar sesión', async () => { await repo.cerrarSesion(); ctx.sesion = null; location.hash = '#/acceso'; }, 'sec', 'log-out'))),
+      h('form', { class: 'card', onsubmit: async (e) => {
+        e.preventDefault();
+        try {
+          if (nueva.value !== repite.value) throw new Error('Las contraseñas nuevas no coinciden.');
+          const ec = errorDeClave(nueva.value); if (ec) throw new Error(ec);
+          await repo.cambiarClave(nueva.value, actual.value);
+          actual.value = nueva.value = repite.value = ''; toast('Contraseña actualizada.');
+        } catch (err) { toast(err.message, true); }
+      } }, h('h2', null, 'Cambiar contraseña'),
+        h('div', { class: 'grid2' }, campo('Contraseña actual', actual), campo('Contraseña nueva', nueva, '12+ caracteres con minúsculas, mayúsculas y números'), campo('Repite la nueva', repite)),
+        h('button', { type: 'submit' }, 'Cambiar contraseña')));
+  }
+
   async function bitacora() {
     const l = await repo.adminBitacora(200);
     return h('div', null, h('p', { class: 'mut' }, 'Registro de todo lo que hacen los administradores. No se puede editar ni borrar.'),
@@ -140,7 +212,7 @@ export async function vistaAdmin(ctx) {
         l.map((b) => h('tr', null, h('td', null, fecha(b.en)), h('td', null, b.admin || '—'), h('td', null, ETQ_ACCION[b.accion] || b.accion), h('td', null, b.objetivo || '—'))), 'Todavía no hay acciones registradas.'));
   }
 
-  const VISTAS = { resumen, usuarios, reglas, cronogramas, bitacora };
+  const VISTAS = { resumen, usuarios, reglas, cronogramas, anuncios, bitacora, acceso };
   const barra = h('div', { class: 'pestanas', role: 'tablist', 'aria-label': 'Secciones de administración' });
   async function mostrar(id) {
     pestanaActual = id;

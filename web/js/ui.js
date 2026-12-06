@@ -134,3 +134,20 @@ export function appEnDesarrollo() {
   dlg.addEventListener('click', (e) => { if (e.target === dlg) cerrar(); });
   document.body.append(dlg); dlg.showModal();
 }
+
+/** Avisos del administrador. Cada usuario puede ocultar uno (se recuerda en este navegador). */
+export function bannerAnuncios(lista) {
+  let ocultos = [];
+  try { ocultos = JSON.parse(localStorage.getItem('ledger:anuncios_ocultos')) || []; } catch { /* sin almacenamiento */ }
+  const visibles = (lista || []).filter((a) => !ocultos.includes(a.id));
+  if (!visibles.length) return null;
+  return h('div', { class: 'anuncios', role: 'region', 'aria-label': 'Avisos de Ledger' }, visibles.map((a) => {
+    const caja = h('div', { class: `alerta anuncio ${a.nivel === 'importante' ? 'critico' : a.nivel === 'aviso' ? 'aviso' : ''}` },
+      h('b', null, a.titulo), h('span', null, a.mensaje),
+      h('button', { type: 'button', class: 'anuncio-x', 'aria-label': 'Ocultar aviso', title: 'Ocultar aviso', onclick: () => {
+        try { localStorage.setItem('ledger:anuncios_ocultos', JSON.stringify([...ocultos, a.id].slice(-50))); } catch { /* sin almacenamiento */ }
+        caja.remove();
+      } }, '×'));
+    return caja;
+  }));
+}

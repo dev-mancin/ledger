@@ -489,3 +489,16 @@ button.ojo svg{width:18px;height:18px}
 @media (hover:hover){button.ojo:hover:not(:disabled){background:var(--pri2);color:var(--pri);filter:none}}
 button.ojo:active{transform:translateY(-50%) scale(.94)}
 button.ojo:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+
+/* Avisos del administrador */
+.anuncios{max-width:640px;margin:0 auto 6px}
+.alerta.anuncio{padding-right:40px}
+.alerta.anuncio b+span{display:block;margin-top:2px}
+.anuncio-x{position:absolute;right:8px;top:6px;width:28px;height:28px;padding:0;border:0;background:transparent;color:inherit;font-size:1.3rem;line-height:1;cursor:pointer;border-radius:8px}
+.anuncio-x:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+
+/* Editor de reglas */
+.pestanas.sub{margin:0 0 12px;flex-wrap:wrap}
+details.avanzado{margin-top:16px}details.avanzado>summary{cursor:pointer;font-weight:600}
+.cron-grid input[type=date]{min-width:128px}.cron-grid th,.cron-grid td{white-space:nowrap}
+.admin-cont td input{min-width:80px}

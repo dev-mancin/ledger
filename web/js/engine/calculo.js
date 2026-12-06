@@ -126,7 +126,7 @@ export function estimarRentaTrabajo(datos, reglas) {
   const i4 = num(datos.ingresos_4ta);
   const i5 = num(datos.ingresos_5ta);
   const bruta = r2(i4 + i5);
-  const ded20 = r2(Math.min(i4 * 0.2, t.deduccion_20pct_4ta_tope_uit * uit));
+  const ded20 = r2(Math.min(i4 * (t.deduccion_4ta_tasa ?? 0.2), t.deduccion_20pct_4ta_tope_uit * uit));
   const antesFija = Math.max(0, bruta - ded20);
   const dedFija = r2(Math.min(t.deduccion_fija_uit * uit, antesFija));
   const dedAdic = r2(Math.min(num(datos.deducciones_adicionales), t.deduccion_adicional_tope_uit * uit, Math.max(0, antesFija - dedFija)));

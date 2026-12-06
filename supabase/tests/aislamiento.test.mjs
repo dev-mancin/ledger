@@ -435,3 +435,27 @@ test('el administrador no ve datos de contribuyentes ni puede crearlos', async (
   await como(C);
   assert.equal((await q("insert into public.contribuyentes (nombre, tipo_persona, rentas) values ('Contador C','natural','{3}') returning id")).length, 1);
 });
+
+test('anuncios: todos ven los vigentes; solo el administrador los gestiona; queda en bitácora', async () => {
+  await como(A);
+  await db.query("insert into public.anuncios (titulo, mensaje, nivel) values ('Activo','Hola','aviso')");
+  await db.query("insert into public.anuncios (titulo, mensaje, activo) values ('Apagado','x', false)");
+  await db.query("insert into public.anuncios (titulo, mensaje, inicia_en) values ('Futuro','x', now() + interval '1 day')");
+  await db.query("insert into public.anuncios (titulo, mensaje, inicia_en, termina_en) values ('Vencido','x', now() - interval '2 day', now() - interval '1 day')");
+  assert.equal((await q('select * from public.anuncios')).length, 4);
+  await como(B);
+  assert.deepEqual((await q('select titulo from public.anuncios')).map((x) => x.titulo), ['Activo']);
+  await rechazado(() => db.query("insert into public.anuncios (titulo, mensaje) values ('Falso','x')"), /row-level security/i);
+  assert.equal((await db.query("update public.anuncios set titulo = 'Hack'")).affectedRows, 0);
+  assert.equal((await db.query('delete from public.anuncios')).affectedRows, 0);
+  await como(null, { rol: 'anon', aal: 'aal1' });
+  assert.equal((await q('select * from public.anuncios')).length, 1);
+  await como(A, { aal: 'aal1' });
+  await rechazado(() => db.query("insert into public.anuncios (titulo, mensaje) values ('SinMFA','x')"), /row-level security/i);
+  await como(A);
+  await db.query("update public.anuncios set activo = false where titulo = 'Activo'");
+  await db.query("delete from public.anuncios where titulo = 'Apagado'");
+  await admin();
+  const acc = (await q("select accion from public.registro_admin where accion like 'anuncio_%'")).map((x) => x.accion);
+  for (const a of ['anuncio_insert', 'anuncio_update', 'anuncio_delete']) assert.ok(acc.includes(a), a);
+});

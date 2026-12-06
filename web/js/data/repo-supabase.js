@@ -130,15 +130,19 @@ export function crearRepoSupabase() {
     async borrarCompra(cid, id) { ok(await sb.from('compras_detalle').delete().eq('id', id).eq('contribuyente_id', cid)); },
     async adminResumen() { return ok(await sb.rpc('admin_resumen')); },
     async adminUsuarios() { return ok(await sb.rpc('admin_listar_usuarios')); },
-    async adminContribuyentes() { return ok(await sb.rpc('admin_listar_contribuyentes')); },
-    async adminMembresias() { return ok(await sb.rpc('admin_listar_membresias')); },
     async adminBitacora(limite = 100) { return ok(await sb.rpc('admin_bitacora', { p_limite: limite })); },
     async adminDarAdmin(id, si) { ok(await sb.rpc('admin_dar_admin', { p_user: id, p_si: si })); },
     async adminBloquear(id, si) { ok(await sb.rpc('admin_bloquear', { p_user: id, p_si: si })); },
     async adminEliminarUsuario(id) { ok(await sb.rpc('admin_eliminar_usuario', { p_user: id })); },
-    async adminCambiarMembresia(id, permiso, estado) { ok(await sb.rpc('admin_cambiar_membresia', { p_membresia: id, p_permiso: permiso, p_estado: estado })); },
     async adminEliminarReglas(version) { ok(await sb.rpc('admin_eliminar_reglas', { p_version: version })); },
     async adminEliminarCronograma(anio) { ok(await sb.rpc('admin_eliminar_cronograma', { p_anio: anio })); },
+    async anunciosVigentes() { return ok(await sb.from('anuncios').select('id,titulo,mensaje,nivel,inicia_en').order('inicia_en', { ascending: false }).limit(5)); },
+    async adminAnuncios() { return ok(await sb.from('anuncios').select('id,titulo,mensaje,nivel,inicia_en,termina_en,activo,creado_en').order('creado_en', { ascending: false })); },
+    async adminGuardarAnuncio(a) {
+      const f = { titulo: a.titulo, mensaje: a.mensaje, nivel: a.nivel, inicia_en: a.inicia_en, termina_en: a.termina_en || null, activo: a.activo };
+      if (a.id) ok(await sb.from('anuncios').update(f).eq('id', a.id)); else ok(await sb.from('anuncios').insert({ ...f, creado_por: (await sb.auth.getUser()).data.user?.id }));
+    },
+    async adminEliminarAnuncio(id) { ok(await sb.from('anuncios').delete().eq('id', id)); },
     async soyAdmin() { try { return ok(await sb.rpc('soy_admin')) === true; } catch { return false; } },
     async publicarReglas(version, vigenteDesde, estado, contenido) { return ok(await sb.from('versiones_reglas').upsert({ version, vigente_desde: vigenteDesde, estado, contenido }, { onConflict: 'version' }).select().single()); },
     async publicarCronograma(anio, fuente, contenido) { return ok(await sb.from('cronogramas').upsert({ anio, fuente, contenido }, { onConflict: 'anio' }).select().single()); },

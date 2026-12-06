@@ -1,4 +1,4 @@
-import { h, toast, avisoLegal, logoMarca, botonTema } from './ui.js';
+import { h, toast, avisoLegal, logoMarca, botonTema, bannerAnuncios } from './ui.js';
 import { icono } from './icons.js';
 import { montarTutorial, aplicarFocoTutorial, iniciarTutorial, cerrarTutorial } from './views/tutorial.js';
 import { repoLocal } from './data/repo-local.js';
@@ -53,8 +53,10 @@ async function cargarDatosBase() {
 
 /** En modo nube, las reglas y cronogramas publicados en la base (ya validados) reemplazan a los archivos del sitio del mismo año. */
 async function cargarRemotas() {
-  if (ctx.remotasCargadas || ctx.repo.modo !== 'nube' || !ctx.sesion || ctx.sesion.aal !== 'aal2') return;
-  ctx.remotasCargadas = true;
+  if (ctx.repo.modo !== 'nube' || !ctx.sesion || ctx.sesion.aal !== 'aal2') return;
+  // Se vuelve a consultar cada minuto: si el administrador cambia una regla, los demás la reciben sin reiniciar sesión.
+  if (ctx.remotasCargadas && Date.now() - ctx.remotasEn < 60000) return;
+  ctx.remotasCargadas = true; ctx.remotasEn = Date.now();
   try {
     ctx.esAdmin = await ctx.repo.soyAdmin();
     const r = elegirRemotos(await ctx.repo.reglasPublicadas(), await ctx.repo.cronogramasPublicados());
@@ -69,6 +71,14 @@ async function cargarRemotas() {
     ctx.anios = aniosSelector(anios);
     if (!ctx.anios.includes(ctx.ejercicio)) ctx.ejercicio = ctx.anios[ctx.anios.length - 1];
   } catch (e) { console.warn('No se pudieron leer reglas remotas; se usan las del sitio.', e); }
+}
+
+/** Avisos publicados por el administrador (se refrescan cada 2 minutos). */
+async function cargarAnuncios() {
+  if (ctx.repo.modo !== 'nube') { ctx.anuncios = []; return; }
+  if (ctx.anunciosEn && Date.now() - ctx.anunciosEn < 120000) return;
+  ctx.anunciosEn = Date.now();
+  try { ctx.anuncios = await ctx.repo.anunciosVigentes(); } catch { ctx.anuncios = ctx.anuncios || []; }
 }
 
 async function cargarReglasDelEjercicio() {
@@ -103,7 +113,7 @@ function cascaron(titulo, contenido, ruta) {
   raizHtml.classList.remove('nav-open');
   if (!menuListo) { menuListo = true; document.addEventListener('keydown', (e) => { if (e.key === 'Escape') raizHtml.classList.remove('nav-open'); }); }
   const habilitada = (k) => ctx.actual || ctx.esAdmin || k === 'perfil' || k === 'cuenta';
-  const grupos = (ctx.esAdmin ? [['admin', 'cuenta']] : GRUPOS_MENU.map((g) => g.filter((k) => RUTAS[k] && k !== 'admin'))).filter((g) => g.length);
+  const grupos = (ctx.esAdmin ? [['admin']] : GRUPOS_MENU.map((g) => g.filter((k) => RUTAS[k] && k !== 'admin'))).filter((g) => g.length);
   const menu = h('nav', { class: 'sidebar-nav', id: 'menu-principal', 'aria-label': 'Principal' },
     grupos.map((g, i) => [i > 0 ? h('div', { class: 'nav-divider', role: 'presentation' }) : null,
       h('ul', { class: 'nav-list' }, g.map((k) => h('li', null,
@@ -136,7 +146,7 @@ function cascaron(titulo, contenido, ruta) {
     h('div', { class: 'topbar-actions' }, enDemo() ? h('button', { type: 'button', class: 'sec chip-demo', title: 'Estás viendo datos de ejemplo', onclick: () => { iniciarTutorial(0); location.hash = '#/panel'; window.dispatchEvent(new HashChangeEvent('hashchange')); } }, 'Demo · ver guía') : null, selector, anio, botonTema()));
   const tuto = enDemo() ? montarTutorial({ terminar: terminarDemo }) : null;
   return [lateral, scrim, tuto, h('div', { class: 'app-main' }, barra,
-    h('main', { id: 'principal' }, avisoLegal(), ctx.reglas.provisional ? h('div', { class: 'alerta aviso' }, h('b', null, 'Reglas provisionales'), MENSAJE_PROVISIONAL(ctx.reglas)) : null, contenido),
+    h('main', { id: 'principal' }, bannerAnuncios(ctx.anuncios), avisoLegal(), ctx.reglas.provisional ? h('div', { class: 'alerta aviso' }, h('b', null, 'Reglas provisionales'), MENSAJE_PROVISIONAL(ctx.reglas)) : null, contenido),
     h('footer', null, `Datos en: ${ctx.repo.modo === 'local' ? 'este navegador (modo local, no se comparte)' : 'la nube con aislamiento por contribuyente'}. `,
       h('a', { href: '#/legal' }, 'Privacidad y términos')))];
 }
@@ -169,6 +179,7 @@ async function route() {
       if (!ctx.consentido) return ir('consentimiento');
     }
     await cargarReglasDelEjercicio();
+    await cargarAnuncios();
     if (ruta === 'nueva-clave') return raiz.replaceChildren(vistaNuevaClave(ctx));
     if (ruta === 'consentimiento') return raiz.replaceChildren(vistaConsentimiento(ctx));
     if (ruta === 'acceso') return raiz.replaceChildren(...vistaAcceso(ctx, entrarModoLocal));
@@ -177,8 +188,8 @@ async function route() {
     if (ctx.sesion) await refrescar();
     if (!ctx.sesion) return raiz.replaceChildren(h('main', { id: 'principal' }, h('p', null, h('a', { href: '#/acceso', class: 'ind' }, icono('arrow-left'), ' Volver al acceso')), await RUTAS[ruta].v(ctx)));
     // La cuenta administradora gestiona la plataforma; no usa el servicio (para eso se crea otra cuenta).
-    if (ctx.esAdmin && !['admin', 'cuenta', 'legal'].includes(ruta)) return ir('admin');
-    if (!ctx.actual && ruta !== 'perfil' && ruta !== 'legal' && !(ruta === 'cuenta' || (ruta === 'admin' && ctx.esAdmin))) { toast('Primero crea tu perfil tributario: sin él no hay datos que mostrar.', true); return ir('perfil'); }
+    if (ctx.esAdmin && !['admin', 'legal'].includes(ruta)) return ir('admin');
+    if (!ctx.actual && ruta !== 'perfil' && ruta !== 'legal' && !(ruta === 'admin' && ctx.esAdmin)) { toast('Primero crea tu perfil tributario: sin él no hay datos que mostrar.', true); return ir('perfil'); }
     const cuerpo = await RUTAS[ruta].v(ctx);
     raiz.replaceChildren(...cascaron(RUTAS[ruta].t, cuerpo, ruta).filter(Boolean));
     alinearTablas(raiz);

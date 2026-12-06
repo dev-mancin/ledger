@@ -86,6 +86,7 @@
       }
     ],
     "deduccion_fija_uit": 7,
+    "deduccion_4ta_tasa": 0.2,
     "deduccion_20pct_4ta_tope_uit": 24,
     "deduccion_adicional_tope_uit": 3,
     "retencion_4ta": 0.08,
@@ -546,5 +547,7 @@
     "tasa_dividendos": 0.05
   },
   "bancarizacion_soles": 2000,
+  "credito_fiscal_meses": 12,
+  "alertas": { "umbral_aviso": 0.7, "umbral_alto": 0.9 },
   "detraccion_minimo_soles": 700
 }

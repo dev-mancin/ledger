@@ -86,9 +86,11 @@ Solo para administradores con verificación en dos pasos. Todo pasa por funcione
 |---|---|
 | Resumen | Solo conteos de la plataforma (usuarios, reglas, cronogramas…), sin datos de nadie |
 | Usuarios | Buscar por correo, ver alta, último acceso y estado; dar o quitar administrador, bloquear, desbloquear y eliminar |
-| Reglas | Ver, editar, publicar y eliminar versiones de reglas, con validación |
-| Cronogramas | Ver, editar, publicar y eliminar cronogramas de vencimientos |
+| Reglas | Editor por secciones (General, Régimen 3ª, 1ª·4ª·5ª, 2ª Capital, Caja e IGV·Compras, Alertas, Normas): se cambian UIT, tasas, escalas y plazos; muestra los cambios, valida y publica. Rige para todos en ~1 minuto, sin redesplegar. JSON avanzado disponible |
+| Cronogramas | Tabla de 12 periodos × 7 fechas, validada antes de publicar |
+| Anuncios | Avisos con tipo y fechas que los usuarios ven dentro de la app y en el acceso (pueden ocultarlos) |
 | Bitácora | Historial de las acciones de los administradores |
+| Mi acceso | Cambiar contraseña y cerrar sesión |
 
 Privacidad: el administrador **gestiona la plataforma, no usa el servicio**. No puede crear perfiles tributarios (si quiere usar Ledger, se crea otra cuenta), solo ve las pantallas de Administración y Cuenta, y de cada usuario solo conoce el correo, las fechas y el estado; nunca nombres de contribuyentes, montos ni accesos entre personas. Esto se aplica también en la base de datos (migración `0008`).
 
@@ -120,7 +122,7 @@ npm run build       # genera dist/ y revisa que no haya claves secretas
 ```
 
 ## Base de datos (proyecto Supabase `tributape`)
-Migraciones en `supabase/migrations/`: `0001` esquema, RLS y MFA; `0002` semilla opcional de reglas; `0003` fuentes de ingreso; `0004` 2ª categoría; `0005` eliminar cuenta y latido; `0006` gestión tributaria; `0007` panel de administración (funciones `admin_*` y bitácora); `0008` el administrador no ve datos de contribuyentes ni crea perfiles. Para un proyecto nuevo, pega los SQL en el editor de Supabase en orden.
+Migraciones en `supabase/migrations/`: `0001` esquema, RLS y MFA; `0002` semilla opcional de reglas; `0003` fuentes de ingreso; `0004` 2ª categoría; `0005` eliminar cuenta y latido; `0006` gestión tributaria; `0007` panel de administración (funciones `admin_*` y bitácora); `0008` el administrador no ve datos de contribuyentes ni crea perfiles. Para un proyecto nuevo, pega los SQL en el editor de Supabase en orden. `0009` anuncios del administrador.
 
 Ajustes de Auth: confirmación de correo, registros anónimos desactivados, contraseña ≥ 12 con mayúsculas/minúsculas/dígitos, TOTP habilitado.
 
