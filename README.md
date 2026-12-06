@@ -86,8 +86,8 @@ Solo para administradores con verificación en dos pasos. Todo pasa por funcione
 |---|---|
 | Resumen | Solo conteos de la plataforma (usuarios, reglas, cronogramas…), sin datos de nadie |
 | Usuarios | Buscar por correo, ver alta, último acceso y estado; dar o quitar administrador, bloquear, desbloquear y eliminar |
-| Reglas | Editor por secciones (General, Régimen 3ª, 1ª·4ª·5ª, 2ª Capital, Caja e IGV·Compras, Alertas, Normas): se cambian UIT, tasas, escalas y plazos; muestra los cambios, valida y publica. Rige para todos en ~1 minuto, sin redesplegar. JSON avanzado disponible |
-| Cronogramas | Tabla de 12 periodos × 7 fechas, validada antes de publicar |
+| Reglas | Editor por secciones (General, Régimen 3ª, 1ª·4ª·5ª, 2ª Capital, Caja e IGV·Compras, Alertas, Normas): se cambian UIT, tasas, escalas y plazos; muestra los cambios, valida y publica. Cada año (2020 a hoy) tiene sus propias reglas y se edita por separado; «Crear un año nuevo» copia el año anterior para actualizarlo. Rige para todos en ~1 minuto, sin redesplegar. JSON avanzado disponible |
+| Cronogramas | Tabla de 12 periodos × 7 fechas por año, validada antes de publicar. «Crear un año nuevo» copia el más reciente corriendo las fechas, para corregirlas con las oficiales |
 | Anuncios | Avisos con tipo y fechas que los usuarios ven dentro de la app y en el acceso (pueden ocultarlos) |
 | Bitácora | Historial de las acciones de los administradores |
 | Mi acceso | Cambiar contraseña y cerrar sesión |
@@ -164,3 +164,7 @@ Esta información es **solo del repositorio**; la web no la muestra.
 - [ ] Cierre de la revisión legal de `#/legal` (Ley 29733; la región de Supabase es EE. UU.).
 - [ ] Probar el importador SIRE con un archivo real (solo se probó con muestras sintéticas).
 - Pendiente a futuro: sincronización SIRE de solo lectura con credenciales API del propio usuario; códigos de tributo para pago (sin verificar, no se muestran).
+
+## Reglas por año
+
+`web/js/data/reglas-AAAA.json` existe para 2020–2026 y el selector de ejercicio usa las reglas del año elegido. Los de 2020–2025 los genera `node scripts/generar-reglas-anuales.mjs` a partir de la estructura 2026: cambian la UIT (con su decreto supremo), la vigencia y los topes expresados en UIT; **el resto de parámetros se copia del 2026 y está por verificar año por año**. Los cronogramas de SUNAT solo se incluyen para 2026: en otros años la app usa uno provisional y no calcula vencimientos con él hasta que el administrador cargue el oficial.

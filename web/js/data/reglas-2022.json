@@ -1,0 +1,542 @@
+{
+  "version": "2022.1",
+  "vigencia": {
+    "desde": "2022-01-01",
+    "hasta": "2022-12-31"
+  },
+  "estado_global": "BORRADOR: generado a partir de la estructura 2026 con la UIT de 2022; los demás parámetros están por verificar",
+  "uit": 4600,
+  "tasa_igv": 0.18,
+  "nrus": {
+    "categorias": [
+      {
+        "cat": 1,
+        "hasta": 5000,
+        "cuota": 20
+      },
+      {
+        "cat": 2,
+        "hasta": 8000,
+        "cuota": 50
+      }
+    ],
+    "limite_anual_ingresos": 96000,
+    "limite_anual_compras": 96000,
+    "activos_fijos_max": 70000,
+    "establecimientos_max": 1,
+    "comprobantes": [
+      "boleta",
+      "ticket",
+      "guia_remision"
+    ]
+  },
+  "rer": {
+    "limite_anual_ingresos": 525000,
+    "limite_anual_compras": 525000,
+    "activos_fijos_max": 126000,
+    "trabajadores_por_turno_max": 10,
+    "tasa_renta": 0.015
+  },
+  "rmt": {
+    "limite_uit": 1700,
+    "tramo_pago_cuenta_uit": 300,
+    "tasa_pago_cuenta_bajo": 0.01,
+    "tasa_pago_cuenta_minima_alto": 0.015,
+    "tramos_libros_uit": [
+      300,
+      500,
+      1700
+    ],
+    "escala": [
+      {
+        "hasta_uit": 15,
+        "tasa": 0.1
+      },
+      {
+        "hasta_uit": null,
+        "tasa": 0.295
+      }
+    ]
+  },
+  "rg": {
+    "tasa_renta": 0.295,
+    "pago_cuenta_minimo": 0.015
+  },
+  "trabajo": {
+    "escala": [
+      {
+        "hasta_uit": 5,
+        "tasa": 0.08
+      },
+      {
+        "hasta_uit": 20,
+        "tasa": 0.14
+      },
+      {
+        "hasta_uit": 35,
+        "tasa": 0.17
+      },
+      {
+        "hasta_uit": 45,
+        "tasa": 0.2
+      },
+      {
+        "hasta_uit": null,
+        "tasa": 0.3
+      }
+    ],
+    "deduccion_fija_uit": 7,
+    "deduccion_4ta_tasa": 0.2,
+    "deduccion_20pct_4ta_tope_uit": 24,
+    "deduccion_adicional_tope_uit": 3,
+    "retencion_4ta": 0.08,
+    "suspension": {
+      "mensual": 3354,
+      "anual": 40250,
+      "directores_mensual": 2683,
+      "directores_anual": 32200
+    }
+  },
+  "primera_categoria": {
+    "tasa_efectiva_sobre_renta_bruta": 0.05
+  },
+  "actividades": [
+    {
+      "id": "construccion",
+      "label": "Contratos de construcción (según normas del IGV)",
+      "excluye": [
+        "RER"
+      ]
+    },
+    {
+      "id": "transporte_carga",
+      "label": "Transporte de carga con vehículos de 2 TM o más",
+      "excluye": [
+        "NRUS",
+        "RER"
+      ]
+    },
+    {
+      "id": "transporte_pasajeros",
+      "label": "Transporte terrestre de pasajeros",
+      "excluye": [
+        "NRUS",
+        "RER"
+      ]
+    },
+    {
+      "id": "aduanero",
+      "label": "Regímenes, operaciones o destinos aduaneros",
+      "excluye": [
+        "NRUS"
+      ],
+      "nota": "Tiene excepciones (zona de frontera, ciertas exportaciones)."
+    },
+    {
+      "id": "espectaculos",
+      "label": "Organización de espectáculos públicos",
+      "excluye": [
+        "NRUS",
+        "RER"
+      ]
+    },
+    {
+      "id": "notarios_afines",
+      "label": "Notarios, martilleros, comisionistas, agentes de bolsa o de aduana, intermediarios de seguros",
+      "excluye": [
+        "NRUS",
+        "RER"
+      ]
+    },
+    {
+      "id": "casinos",
+      "label": "Casinos, tragamonedas y similares",
+      "excluye": [
+        "NRUS",
+        "RER"
+      ]
+    },
+    {
+      "id": "agencias_viaje_publicidad",
+      "label": "Agencias de viaje, propaganda o publicidad",
+      "excluye": [
+        "NRUS",
+        "RER"
+      ]
+    },
+    {
+      "id": "venta_inmuebles",
+      "label": "Venta de inmuebles",
+      "excluye": [
+        "NRUS",
+        "RER"
+      ]
+    },
+    {
+      "id": "combustibles",
+      "label": "Comercialización de combustibles líquidos e hidrocarburos",
+      "excluye": [
+        "NRUS",
+        "RER"
+      ]
+    },
+    {
+      "id": "consignacion",
+      "label": "Entrega de bienes en consignación",
+      "excluye": [
+        "NRUS"
+      ]
+    },
+    {
+      "id": "depositos_aduaneros",
+      "label": "Depósitos aduaneros y terminales de almacenamiento",
+      "excluye": [
+        "NRUS",
+        "RER"
+      ]
+    },
+    {
+      "id": "isc",
+      "label": "Operaciones afectas al Impuesto Selectivo al Consumo",
+      "excluye": [
+        "NRUS"
+      ]
+    },
+    {
+      "id": "arroz_pilado",
+      "label": "Operaciones afectas al Impuesto a la Venta del Arroz Pilado",
+      "excluye": [
+        "NRUS"
+      ]
+    },
+    {
+      "id": "medicos_odontologos",
+      "label": "Médicos y odontólogos",
+      "excluye": [
+        "RER"
+      ]
+    },
+    {
+      "id": "veterinarias",
+      "label": "Actividades veterinarias",
+      "excluye": [
+        "RER"
+      ]
+    },
+    {
+      "id": "juridicas",
+      "label": "Actividades jurídicas",
+      "excluye": [
+        "RER"
+      ]
+    },
+    {
+      "id": "contabilidad",
+      "label": "Contabilidad, teneduría de libros, auditoría y consultoría fiscal",
+      "excluye": [
+        "RER"
+      ]
+    },
+    {
+      "id": "arquitectura_ingenieria",
+      "label": "Arquitectura, ingeniería y consultoría técnica conexa",
+      "excluye": [
+        "RER"
+      ]
+    },
+    {
+      "id": "informatica",
+      "label": "Programación informática, consultoría informática, servicios de información, software y reparación de equipos",
+      "excluye": [
+        "RER"
+      ]
+    },
+    {
+      "id": "asesoramiento_empresarial",
+      "label": "Asesoramiento empresarial y en materia de gestión",
+      "excluye": [
+        "RER"
+      ]
+    },
+    {
+      "id": "renta_extranjera",
+      "label": "Obtiene rentas de fuente extranjera",
+      "excluye": [
+        "RER"
+      ]
+    }
+  ],
+  "catalogo": [
+    {
+      "id": "uit_2022",
+      "regla": "UIT 2022 = S/ 4,600",
+      "norma": "Decreto Supremo 398-2021-EF",
+      "url": null,
+      "estado": "verificado"
+    },
+    {
+      "id": "nrus_limites",
+      "regla": "NRUS: ingresos y compras hasta S/ 96,000 al año o S/ 8,000 al mes; activos fijos hasta S/ 70,000; un solo establecimiento",
+      "norma": "DL 937 (TUO) y DS 097-2004-EF; portal SUNAT Emprender",
+      "url": "https://emprender.sunat.gob.pe/ruc/regimenes-tributarios-mype/nuevo-regimen-unico-simplificado-nuevo-rus",
+      "estado": "pendiente"
+    },
+    {
+      "id": "nrus_cuotas",
+      "regla": "NRUS: categoría 1 hasta S/ 5,000 (cuota S/ 20); categoría 2 hasta S/ 8,000 (cuota S/ 50); la categoría se define cada mes",
+      "norma": "Portal SUNAT Orientación",
+      "url": "https://orientacion.sunat.gob.pe/3100-04-determinacion-y-pago-categorias-del-nrus",
+      "estado": "pendiente"
+    },
+    {
+      "id": "nrus_comprobantes",
+      "regla": "NRUS: solo boletas de venta, tickets y guías de remisión; sin libros ni declaración anual",
+      "norma": "Portal SUNAT Emprender",
+      "url": "https://emprender.sunat.gob.pe/ruc/regimenes-tributarios-mype/nuevo-regimen-unico-simplificado-nuevo-rus",
+      "estado": "pendiente"
+    },
+    {
+      "id": "nrus_acogimiento",
+      "regla": "NRUS: desde RER, RMT o RG solo se ingresa en enero; negocio nuevo solo al inscribirse en el RUC",
+      "norma": "Portal SUNAT Emprender",
+      "url": "https://emprender.sunat.gob.pe/ruc/regimenes-tributarios-mype/nuevo-regimen-unico-simplificado-nuevo-rus",
+      "estado": "pendiente"
+    },
+    {
+      "id": "rer_limites",
+      "regla": "RER: ingresos y compras hasta S/ 525,000 al año; activos fijos hasta S/ 126,000; hasta 10 personas por turno",
+      "norma": "TUO de la Ley del Impuesto a la Renta, arts. 117 a 124 (DS 179-2004-EF); portal SUNAT Emprender",
+      "url": "https://emprender.sunat.gob.pe/ruc/regimenes-tributarios-mype/regimen-especial-renta-rer",
+      "estado": "pendiente"
+    },
+    {
+      "id": "rer_tasa",
+      "regla": "RER: renta de 1.5% de los ingresos netos mensuales; IGV de 18% (16% IGV + 2% IPM); libros: registros de ventas y compras",
+      "norma": "Portal SUNAT Emprender",
+      "url": "https://emprender.sunat.gob.pe/ruc/regimenes-tributarios-mype/regimen-especial-renta-rer",
+      "estado": "pendiente"
+    },
+    {
+      "id": "rer_exclusiones",
+      "regla": "RER: exclusión de actividades (construcción, transporte, notarios y afines, espectáculos, casinos, agencias, inmuebles, combustibles, depósitos aduaneros, y por CIIU: médicos, veterinarias, jurídicas, contabilidad, arquitectura e ingeniería, informática, asesoramiento empresarial) y de rentas de fuente extranjera",
+      "norma": "Portal SUNAT Emprender; art. 118 TUO LIR",
+      "url": "https://emprender.sunat.gob.pe/ruc/regimenes-tributarios-mype/regimen-especial-renta-rer",
+      "estado": "pendiente"
+    },
+    {
+      "id": "rer_cambios",
+      "regla": "RER: desde NRUS cualquier mes; desde RMT o RG solo en enero; de RER a RMT o RG en cualquier mes",
+      "norma": "Arts. 119, 121 y 122 TUO LIR",
+      "url": "https://emprender.sunat.gob.pe/ruc/regimenes-tributarios-mype/regimen-especial-renta-rer",
+      "estado": "pendiente"
+    },
+    {
+      "id": "rmt_limite",
+      "regla": "RMT: ingresos netos hasta 1,700 UIT al año; si se supera en cualquier mes, se pasa al RG por todo el ejercicio; empresas vinculadas suman ingresos",
+      "norma": "DL 1269 arts. 1, 3 y 9; portal SUNAT Emprender",
+      "url": "https://emprender.sunat.gob.pe/ruc/regimenes-tributarios-mype/regimen-mype-tributario",
+      "estado": "pendiente"
+    },
+    {
+      "id": "rmt_pago_cuenta",
+      "regla": "RMT: pago a cuenta de 1% si los ingresos del año no superan 300 UIT; sobre 300 UIT rige el art. 85 de la LIR (mayor entre coeficiente y 1.5%)",
+      "norma": "DL 1269 art. 6; art. 85 TUO LIR",
+      "url": "https://busquedas.elperuano.pe/dispositivo/NL/1465277-1",
+      "estado": "parcial"
+    },
+    {
+      "id": "rmt_escala",
+      "regla": "RMT: renta anual 10% hasta 15 UIT de renta neta y 29.5% por el exceso",
+      "norma": "DL 1269 art. 5 (texto de 2016; confirmar vigencia)",
+      "url": "https://busquedas.elperuano.pe/dispositivo/NL/1465277-1",
+      "estado": "parcial"
+    },
+    {
+      "id": "rmt_libros",
+      "regla": "RMT/RG: hasta 300 UIT, ventas, compras y diario simplificado; 300 a 500 UIT, más diario y mayor; 500 a 1,700 UIT, más inventarios y balances",
+      "norma": "Portal SUNAT Emprender",
+      "url": "https://emprender.sunat.gob.pe/ruc/regimenes-tributarios-mype/regimen-mype-tributario",
+      "estado": "pendiente"
+    },
+    {
+      "id": "rmt_cambios",
+      "regla": "RMT: desde NRUS o RER en cualquier mes; desde RG en enero",
+      "norma": "Portal SUNAT Emprender",
+      "url": "https://emprender.sunat.gob.pe/ruc/regimenes-tributarios-mype/regimen-mype-tributario",
+      "estado": "pendiente"
+    },
+    {
+      "id": "rg_pago_cuenta",
+      "regla": "RG: pago a cuenta mensual = mayor entre ingresos × coeficiente e ingresos × 1.5%; IGV de 18%",
+      "norma": "Portal SUNAT Emprender",
+      "url": "https://emprender.sunat.gob.pe/ruc/regimenes-tributarios-mype/regimen-general-renta-rg",
+      "estado": "pendiente"
+    },
+    {
+      "id": "rg_tasa",
+      "regla": "RG: tasa del impuesto a la renta anual de 29.5%",
+      "norma": "Art. 55 TUO LIR (no leído en esta sesión)",
+      "url": "https://www.sunat.gob.pe/legislacion/renta/ley/index.html",
+      "estado": "parcial"
+    },
+    {
+      "id": "trabajo_escala",
+      "regla": "Rentas de trabajo (4ª y 5ª): escala acumulativa 8% hasta 5 UIT, 14% hasta 20 UIT, 17% hasta 35 UIT, 20% hasta 45 UIT y 30% por el exceso",
+      "norma": "Art. 53 TUO LIR (Ley 30296)",
+      "url": "https://www.sunat.gob.pe/legislacion/renta/ley/capvii.pdf",
+      "estado": "pendiente"
+    },
+    {
+      "id": "trabajo_deducciones",
+      "regla": "Deducción de 20% de la renta bruta de 4ª (tope 24 UIT) y de 7 UIT fijas sobre 4ª y 5ª (una sola vez)",
+      "norma": "Arts. 45 y 46 TUO LIR",
+      "url": "https://www.sunat.gob.pe/legislacion/renta/ley/capvi.pdf",
+      "estado": "pendiente"
+    },
+    {
+      "id": "trabajo_adicional",
+      "regla": "Deducciones adicionales sustentadas y bancarizadas hasta 3 UIT (alquileres, honorarios de salud, servicios 4ª, hogar)",
+      "norma": "Art. 46 TUO LIR; SUNAT Personas",
+      "url": "https://www.sunat.gob.pe/legislacion/renta/ley/capvi.pdf",
+      "estado": "parcial"
+    },
+    {
+      "id": "suspension_2022",
+      "regla": "Suspensión de retenciones y pagos a cuenta de 4ª 2022: hasta S/ 3,354 al mes y S/ 40,250 al año (directores y similares: S/ 2,683 y S/ 32,200); retención de 8%",
+      "norma": "Resolución de Superintendencia 000390-2025/SUNAT; SUNAT Personas",
+      "url": "https://personas.sunat.gob.pe/trabajador-independiente/suspension-retenciones",
+      "estado": "pendiente"
+    },
+    {
+      "id": "primera_5",
+      "regla": "1ª categoría (alquileres): tasa efectiva de 5% sobre la renta bruta",
+      "norma": "Orientación SUNAT (rentas de primera categoría)",
+      "url": "https://orientacion.sunat.gob.pe/calculo-de-rentas-de-primera-categoria",
+      "estado": "pendiente"
+    },
+    {
+      "id": "mixta_3_4",
+      "regla": "Si la renta de 4ª se complementa con actividad empresarial, el total se considera renta de 3ª",
+      "norma": "SUNAT Personas – Rentas de cuarta categoría",
+      "url": "https://personas.sunat.gob.pe/trabajador-independiente/rentas-cuarta-categoria",
+      "estado": "pendiente"
+    },
+    {
+      "id": "proyeccion_inicio",
+      "regla": "Negocio que inicia a mitad de año: los límites anuales se comparan sin prorrateo y se agrega una proyección anualizada (estimación, no regla legal)",
+      "norma": "Criterio de diseño; no se halló regla de prorrateo",
+      "url": "",
+      "estado": "pendiente"
+    },
+    {
+      "id": "codigos_tributo",
+      "regla": "Códigos de tributo para el pago",
+      "norma": "No verificados en fuente oficial; no se muestran",
+      "url": "",
+      "estado": "pendiente"
+    },
+    {
+      "id": "clasificacion_rentas",
+      "regla": "Clasificación automática de rentas de 1ª a 5ª según el origen declarado de cada ingreso; los casos ambiguos (4ª vs 3ª vs 5ª, habitualidad) se marcan para revisión",
+      "norma": "Arts. 22, 23, 24, 28, 33 y 34 TUO de la Ley del Impuesto a la Renta (DS 179-2004-EF)",
+      "url": "https://www.sunat.gob.pe/legislacion/renta/ley/",
+      "estado": "parcial"
+    },
+    {
+      "id": "segunda_deduccion",
+      "regla": "1ª y 2ª categoría: se deduce 20% de la renta bruta (no aplica a dividendos)",
+      "norma": "Art. 36 TUO LIR",
+      "url": "https://www.sunat.gob.pe/legislacion/renta/ley/capvi.pdf",
+      "estado": "pendiente"
+    },
+    {
+      "id": "segunda_tasa",
+      "regla": "Renta neta de capital (1ª y 2ª): 6.25% sobre la renta neta, es decir 5% efectivo sobre la renta bruta",
+      "norma": "Art. 52-A TUO LIR",
+      "url": "https://www.sunat.gob.pe/legislacion/renta/ley/capvii.pdf",
+      "estado": "pendiente"
+    },
+    {
+      "id": "segunda_dividendos",
+      "regla": "Dividendos y otras distribuciones de utilidades: 5% (sin deducción del 20%)",
+      "norma": "Art. 52-A TUO LIR (D. Leg. 1261, desde 2017) y art. 36",
+      "url": "https://www.sunat.gob.pe/legislacion/renta/ley/capvii.pdf",
+      "estado": "pendiente"
+    },
+    {
+      "id": "segunda_exoneraciones",
+      "regla": "2ª categoría: exoneraciones y deducciones por UIT en ganancias de capital (inmuebles, valores), pérdidas de capital y créditos por retenciones de entidades financieras no se calculan automáticamente",
+      "norma": "Art. 19 y 36 TUO LIR; Ley 31662 (exoneración de valores BVL vencida el 31.12.2023)",
+      "url": "https://www.sunat.gob.pe/legislacion/renta/ley/capiv.pdf",
+      "estado": "pendiente"
+    },
+    {
+      "id": "resumen_anual",
+      "regla": "Resumen por categoría: 4ª y 5ª se suman en una sola renta neta de trabajo; 1ª y 2ª tributan con tasa fija sobre su propia renta neta; 3ª según régimen",
+      "norma": "Arts. 49, 52-A y 53 TUO LIR",
+      "url": "https://www.sunat.gob.pe/legislacion/renta/ley/capvii.pdf",
+      "estado": "parcial"
+    },
+    {
+      "id": "libros_tramos",
+      "regla": "Libros por tramo: hasta 300 UIT (ventas, compras, diario simplificado); 300 a 500 UIT (más diario y mayor); sobre 500 UIT las fuentes no coinciden: se informa el tramo más exigente y se pide validar",
+      "norma": "RS 234-2006/SUNAT art. 12 (mod. RS 045-2017) y portal SUNAT Emprender",
+      "url": "https://emprender.sunat.gob.pe/comprobantes-libros/registros-libros-electronicos/libros-registros-contables-obligatorios",
+      "estado": "parcial"
+    },
+    {
+      "id": "regularizacion_anual_3",
+      "regla": "Regularización anual 3ª (RMT/RG): impuesto anual menos pagos a cuenta, retenciones y saldos; estimación sin ajustes tributarios ni participación de trabajadores",
+      "norma": "TUO LIR arts. 55 y 85; DL 1269",
+      "url": "https://www.sunat.gob.pe/legislacion/renta/ley/index.html",
+      "estado": "parcial"
+    },
+    {
+      "id": "bancarizacion",
+      "regla": "Bancarización: pagos desde S/ 2,000 (o US$ 500) deben hacerse con medios de pago; si no, no hay crédito fiscal ni gasto deducible",
+      "norma": "Ley 28194 (texto vigente a confirmar)",
+      "url": "",
+      "estado": "parcial"
+    },
+    {
+      "id": "detracciones_minimo",
+      "regla": "Detracciones: operaciones sujetas con importe mayor a S/ 700; los porcentajes dependen del bien o servicio y NO se calculan en Ledger",
+      "norma": "RS 183-2004/SUNAT (anexos vigentes a confirmar)",
+      "url": "",
+      "estado": "parcial"
+    },
+    {
+      "id": "credito_fiscal_12_meses",
+      "regla": "El crédito fiscal puede usarse hasta 12 meses después de la emisión del comprobante",
+      "norma": "Art. 2 Ley 29215 (modifica el art. 2 de la Ley 29173; confirmar vigencia)",
+      "url": "",
+      "estado": "parcial"
+    },
+    {
+      "id": "retenciones_percepciones_igv",
+      "regla": "Las retenciones y percepciones de IGV soportadas se aplican contra el IGV del mes y el excedente se arrastra",
+      "norma": "DL 940 / Ley 29173 (texto no leído en esta sesión)",
+      "url": "",
+      "estado": "parcial"
+    },
+    {
+      "id": "sire_formato",
+      "regla": "Importador SIRE: reconoce columnas por nombre del archivo de propuesta; el formato exacto puede cambiar y solo se probó con muestras sintéticas",
+      "norma": "Manual de servicios web API SIRE Compras/Ventas (SUNAT)",
+      "url": "",
+      "estado": "pendiente"
+    }
+  ],
+  "segunda_categoria": {
+    "deduccion": 0.2,
+    "tasa_renta_neta": 0.0625,
+    "tasa_dividendos": 0.05
+  },
+  "bancarizacion_soles": 2000,
+  "credito_fiscal_meses": 12,
+  "alertas": {
+    "umbral_aviso": 0.7,
+    "umbral_alto": 0.9
+  },
+  "detraccion_minimo_soles": 700
+}

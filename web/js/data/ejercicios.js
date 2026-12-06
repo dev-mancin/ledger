@@ -40,7 +40,8 @@ export function crearCargador(leerJson, disponibles) {
     if (!r) {
       // Busca hacia atrás el último año que sí tenga este archivo (puede haber reglas del año pero aún no su cronograma).
       const previos = [...disponibles].filter((a) => a < anio).sort((a, b) => b - a);
-      const candidatos = previos.length ? previos : [...disponibles].sort((a, b) => a - b);
+      const posteriores = [...disponibles].filter((a) => a > anio).sort((a, b) => a - b);
+      const candidatos = [...previos, ...posteriores];
       for (const base of candidatos) {
         const b = await leerJson(ruta(base));
         if (b) { r = marcarProvisional(b, anio, base); break; }

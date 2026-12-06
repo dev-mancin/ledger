@@ -64,12 +64,17 @@ export function diferencias(a, b, ruta = '', salida = []) {
 /** Editor de reglas por secciones. `deps`: { repo, ctx, accion, btn, recargar, refrescar }. */
 export async function editorReglas({ repo, ctx, accion, btn, recargar, refrescar }) {
   const versiones = await repo.reglasPublicadas();
-  const a = ctx.reglas.anio_base || ctx.ejercicio;
-  const sitio = await ctx.leerJson(`js/data/reglas-${a}.json`).catch(() => null);
-  const bases = [...versiones.map((v) => ({ id: `db:${v.version}`, t: `${v.version} (en la base, ${String(v.vigente_desde).slice(0, 4)})`, v })),
-    ...(sitio ? [{ id: 'sitio', t: `Reglas incluidas en el sitio (${a}) — para crear una versión nueva`, v: { version: sitio.version, vigente_desde: sitio.vigencia.desde, estado: 'borrador', contenido: sitio } }] : [])];
+  const anioDe = (v) => Number(String(v.vigente_desde).slice(0, 4));
+  const bases = versiones.map((v) => ({ id: `db:${v.version}`, anio: anioDe(v), t: `${anioDe(v)} · versión ${v.version} (publicada)`, v }));
+  for (const a of ctx.aniosBase || []) {
+    if (bases.some((b) => b.anio === a)) continue; // la publicada en la base reemplaza a la del sitio
+    const r = await ctx.leerJson(`js/data/reglas-${a}.json`).catch(() => null);
+    if (r) bases.push({ id: `sitio:${a}`, anio: a, t: `${a} · versión ${r.version} (incluida en el sitio)`, v: { version: r.version, vigente_desde: r.vigencia.desde, estado: 'borrador', contenido: r } });
+  }
+  bases.sort((x, y) => x.anio - y.anio || x.v.version.localeCompare(y.v.version));
   if (!bases.length) return h('div', { class: 'alerta aviso' }, 'No hay reglas base para editar.');
-  const selBase = h('select', { 'aria-label': 'Versión base' }, bases.map((b) => h('option', { value: b.id }, b.t)));
+  const selBase = h('select', { 'aria-label': 'Año y versión' }, bases.map((b) => h('option', { value: b.id }, b.t)));
+  selBase.value = (bases.find((b) => b.anio === ctx.ejercicio) || bases[bases.length - 1]).id;
   const area = h('div');
   let actual = 'general'; let original = null; let c = null; let meta = null;
 
@@ -126,6 +131,7 @@ export async function editorReglas({ repo, ctx, accion, btn, recargar, refrescar
         if (!d.length && bases.find((x) => x.id === selBase.value).v.version === meta.version) { toast('No hay cambios que guardar.'); return; }
         salida.replaceChildren(h('div', { class: 'card' }, h('b', null, `Cambios (${d.length})`), h('ul', null, d.slice(0, 40).map((x) => h('li', null, x))), d.length > 40 ? h('p', { class: 'mut' }, `…y ${d.length - 40} más.`) : null));
         if (!confirm(`Se guardará la versión ${meta.version} (${meta.estado}) con ${d.length} cambio(s). Los usuarios la recibirán en el próximo minuto. ¿Continuar?`)) return;
+        c.version = meta.version; c.vigencia = { ...(c.vigencia || {}), desde: meta.desde };
         await repo.publicarReglas(meta.version, meta.desde, meta.estado, c);
         recargar(); toast('Reglas guardadas. Ya rigen para todos.'); await refrescar();
       } catch (err) { toast(err.message, true); }
@@ -138,19 +144,36 @@ export async function editorReglas({ repo, ctx, accion, btn, recargar, refrescar
 
   selBase.addEventListener('change', cargarBase);
   cargarBase();
-  return h('div', null, h('div', { class: 'card' }, campo('Editar a partir de', selBase),
-    h('p', { class: 'mut' }, 'Edita por sección, como está organizada la app. Los porcentajes se escriben como porcentaje (18 = 18 %). Al guardar se validan y las fórmulas usan los nuevos valores.')), area);
+  const anioNuevo = h('input', { type: 'number', min: 2000, max: 2100, value: Math.max(...bases.map((b) => b.anio)) + 1, 'aria-label': 'Año nuevo' });
+  const crearAnio = () => {
+    const a = Number(anioNuevo.value);
+    if (!Number.isInteger(a) || a < 2000 || a > 2100) { toast('Escribe un año válido.', true); return; }
+    if (bases.some((b) => b.anio === a)) { toast(`Ya existen reglas de ${a}: elígelas en la lista.`, true); return; }
+    const previo = [...bases].filter((b) => b.anio < a).pop() || bases[0];
+    const v = { version: `${a}.1`, vigente_desde: `${a}-01-01`, estado: 'borrador', contenido: { ...clonar(previo.v.contenido), version: `${a}.1`, vigencia: { desde: `${a}-01-01`, hasta: `${a}-12-31` } } };
+    const op = { id: `nuevo:${a}`, anio: a, t: `${a} · versión nueva (copia de ${previo.anio}, sin guardar)`, v };
+    bases.push(op); selBase.append(h('option', { value: op.id }, op.t)); selBase.value = op.id;
+    cargarBase(); actual = 'general'; pintar();
+    toast(`Año ${a} creado como copia de ${previo.anio}. Actualiza la UIT y lo que haya cambiado, y guarda.`);
+  };
+  return h('div', null, h('div', { class: 'card' }, h('div', { class: 'grid2' }, campo('Año y versión que editas', selBase),
+      campo('Crear un año nuevo', h('div', { class: 'fila' }, anioNuevo, btn('Crear', crearAnio, 'sec', 'edit')))),
+    h('p', { class: 'mut' }, 'Cada año tiene sus propias reglas: los usuarios que trabajan con un ejercicio usan las de ese año. Edita por sección, como está organizada la app. Los porcentajes se escriben como porcentaje (18 = 18 %). Al guardar se validan y las fórmulas usan los nuevos valores.')), area);
 }
 
 /** Cronograma mensual como tabla de fechas (12 periodos × 7 columnas). */
 export async function editorCronograma({ repo, ctx, btn, recargar, refrescar }) {
   const lista = await repo.cronogramasPublicados();
-  const a = ctx.reglas.anio_base || ctx.ejercicio;
-  const sitio = await ctx.leerJson(`js/data/cronograma-${a}.json`).catch(() => null);
-  const bases = [...lista.map((x) => ({ id: `db:${x.anio}`, t: `${x.anio} (en la base)`, anio: x.anio, c: x.contenido })),
-    ...(sitio ? [{ id: 'sitio', t: `Incluido en el sitio (${a}) — para crear uno nuevo`, anio: a, c: sitio }] : [])];
+  const bases = lista.map((x) => ({ id: `db:${x.anio}`, t: `${x.anio} (publicado)`, anio: x.anio, c: x.contenido }));
+  for (const a of ctx.aniosBase || []) {
+    if (bases.some((x) => x.anio === a)) continue;
+    const c0 = await ctx.leerJson(`js/data/cronograma-${a}.json`).catch(() => null);
+    if (c0) bases.push({ id: `sitio:${a}`, t: `${a} (incluido en el sitio)`, anio: a, c: c0 });
+  }
+  bases.sort((x, y) => x.anio - y.anio);
   if (!bases.length) return h('div', { class: 'alerta aviso' }, 'No hay cronograma base.');
-  const sel = h('select', { 'aria-label': 'Cronograma base' }, bases.map((b) => h('option', { value: b.id }, b.t)));
+  const sel = h('select', { 'aria-label': 'Año del cronograma' }, bases.map((b) => h('option', { value: b.id }, b.t)));
+  sel.value = (bases.find((b) => b.anio === ctx.ejercicio) || bases[bases.length - 1]).id;
   const anio = h('input', { type: 'number', min: 2020, max: 2100 });
   const fuente = h('input', { maxlength: 200 });
   const cuerpo = h('tbody'); const cab = h('tr'); const salida = h('div');
@@ -164,6 +187,20 @@ export async function editorCronograma({ repo, ctx, btn, recargar, refrescar }) 
     salida.replaceChildren();
   };
   sel.addEventListener('change', cargar); cargar();
+  const anioNuevo = h('input', { type: 'number', min: 2000, max: 2100, value: Math.max(...bases.map((b) => b.anio)) + 1, 'aria-label': 'Año nuevo' });
+  // Copia el cronograma más reciente corriendo cada fecha al año nuevo; después se corrigen con las fechas oficiales.
+  const mover = (iso, d) => { const [y, m, dd] = iso.split('-').map(Number); const f = new Date(Date.UTC(y + d, m - 1, dd)); return (f.getUTCMonth() !== m - 1 ? new Date(Date.UTC(y + d, m, 0)) : f).toISOString().slice(0, 10); };
+  const crearAnio = () => {
+    const a = Number(anioNuevo.value);
+    if (!Number.isInteger(a) || a < 2000 || a > 2100) { toast('Escribe un año válido.', true); return; }
+    if (bases.some((b) => b.anio === a)) { toast(`Ya hay cronograma de ${a}: elígelo en la lista.`, true); return; }
+    const previo = [...bases].filter((b) => b.anio < a).pop() || bases[0]; const d = a - previo.anio;
+    const nuevo = clonar(previo.c); nuevo.periodos = {};
+    for (const [p, fs] of Object.entries(previo.c.periodos)) nuevo.periodos[`${Number(p.slice(0, 4)) + d}${p.slice(4)}`] = fs.map((f) => mover(f, d));
+    const op = { id: `nuevo:${a}`, t: `${a} (nuevo, copia de ${previo.anio}, sin guardar)`, anio: a, c: nuevo };
+    bases.push(op); sel.append(h('option', { value: op.id }, op.t)); sel.value = op.id; cargar();
+    toast(`Cronograma ${a} creado como copia de ${previo.anio}. Corrige las fechas con las oficiales de SUNAT y guarda.`);
+  };
   const guardar = async () => {
     try {
       c.fuente = fuente.value.trim() || 'SUNAT';
@@ -175,7 +212,7 @@ export async function editorCronograma({ repo, ctx, btn, recargar, refrescar }) 
       recargar(); toast('Cronograma guardado. Ya rige para todos.'); await refrescar();
     } catch (err) { toast(err.message, true); }
   };
-  return h('div', null, h('div', { class: 'card' }, h('div', { class: 'grid2' }, campo('Editar a partir de', sel), campo('Año', anio), campo('Fuente', fuente)),
+  return h('div', null, h('div', { class: 'card' }, h('div', { class: 'grid2' }, campo('Año que editas', sel), campo('Fuente', fuente), campo('Crear un año nuevo', h('div', { class: 'fila' }, anioNuevo, btn('Crear', crearAnio, 'sec', 'edit')))),
     h('p', { class: 'mut' }, 'Cada fila es el periodo tributario y cada columna el último dígito del RUC (según el encabezado). Las fechas deben ser posteriores al fin del periodo.')),
     h('div', { class: 'card tablaw' }, h('table', { class: 'cron-grid' }, h('thead', null, cab), cuerpo)),
     h('div', { class: 'fila' }, btn('Validar y guardar', guardar, '', 'upload')), salida);
