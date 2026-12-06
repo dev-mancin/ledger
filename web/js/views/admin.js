@@ -1,6 +1,7 @@
 import { h, campo, toast } from '../ui.js';
 import { icono } from '../icons.js';
 import { validarReglas, validarCronograma } from '../data/validacion.js';
+import { panelAdmin } from './admin-panel.js';
 import { editorReglas, editorCronograma } from './admin-reglas.js';
 import { errorDeClave } from './acceso.js';
 
@@ -17,8 +18,10 @@ const ETQ_ACCION = {
   anuncio_insert: 'Anuncio publicado', anuncio_update: 'Anuncio editado', anuncio_delete: 'Anuncio eliminado',
   cronograma_insert: 'Cronograma publicado', cronograma_update: 'Cronograma editado', cronograma_delete: 'Cronograma eliminado',
 };
-const PESTANAS = [['resumen', 'Resumen', 'home'], ['usuarios', 'Usuarios', 'users'], ['reglas', 'Reglas', 'file-text'], ['cronogramas', 'Cronogramas', 'calendar'], ['anuncios', 'Anuncios', 'info'], ['bitacora', 'Bitácora', 'list'], ['acceso', 'Mi acceso', 'user']];
-let pestanaActual = 'resumen';
+export const PESTANAS = [['usuarios', 'Usuarios', 'users'], ['reglas', 'Reglas', 'file-text'], ['cronogramas', 'Cronogramas', 'calendar'], ['anuncios', 'Anuncios', 'info'], ['bitacora', 'Bitácora', 'list'], ['acceso', 'Mi acceso', 'user']];
+/** La pestaña activa viene del menú lateral: #/admin?t=reglas */
+export const pestanaDeRuta = () => { const t = new URLSearchParams((location.hash.split('?')[1]) || '').get('t'); return PESTANAS.some((x) => x[0] === t) ? t : 'panel'; };
+let pestanaActual = 'panel';
 
 const tabla = (cab, filas, vacio = 'Sin datos.') => (filas.length
   ? h('div', { class: 'card tablaw' }, h('table', null, h('thead', null, h('tr', null, cab.map((c) => h('th', { class: c.n ? 'n' : null }, c.t)))), h('tbody', null, filas)))
@@ -37,15 +40,6 @@ export async function vistaAdmin(ctx) {
   const btn = (texto, onclick, clase = 'sec', ic = null) => h('button', { type: 'button', class: clase, onclick }, ic ? icono(ic) : null, texto);
 
   // ------------------------------------------------------------------ Pestañas
-  async function resumen() {
-    const r = await repo.adminResumen();
-    const k = (t, v) => h('div', { class: 'card kpi' }, h('span', { class: 'mut' }, t), h('b', null, String(v)));
-    return h('div', null,
-      h('div', { class: 'admin-kpis' }, k('Usuarios', r.usuarios), k('Con correo confirmado', r.confirmados), k('Bloqueados', r.bloqueados), k('Administradores', r.administradores),
-        k('Contribuyentes', r.contribuyentes), k('Meses registrados', r.registros), k('Accesos de contador activos', r.membresias_activas), k('Versiones de reglas', r.versiones_reglas), k('Cronogramas', r.cronogramas)),
-      h('p', { class: 'mut' }, 'Solo conteos de la plataforma. Los datos tributarios y financieros de los usuarios no se muestran en este panel.'));
-  }
-
   async function usuarios() {
     const lista = await repo.adminUsuarios();
     const yo = ctx.sesion && ctx.sesion.user && ctx.sesion.user.id;
@@ -212,16 +206,15 @@ export async function vistaAdmin(ctx) {
         l.map((b) => h('tr', null, h('td', null, fecha(b.en)), h('td', null, b.admin || '—'), h('td', null, ETQ_ACCION[b.accion] || b.accion), h('td', null, b.objetivo || '—'))), 'Todavía no hay acciones registradas.'));
   }
 
-  const VISTAS = { resumen, usuarios, reglas, cronogramas, anuncios, bitacora, acceso };
-  const barra = h('div', { class: 'pestanas', role: 'tablist', 'aria-label': 'Secciones de administración' });
+  const VISTAS = { panel: () => panelAdmin({ repo }), usuarios, reglas, cronogramas, anuncios, bitacora, acceso };
   async function mostrar(id) {
     pestanaActual = id;
-    barra.querySelectorAll('button').forEach((b) => { const on = b.dataset.id === id; b.setAttribute('aria-selected', String(on)); b.classList.toggle('activa', on); });
     contenido.replaceChildren(h('p', { class: 'mut' }, 'Cargando…'));
     try { contenido.replaceChildren(await VISTAS[id]()); } catch (err) { contenido.replaceChildren(h('div', { class: 'alerta critico' }, err.message)); }
   }
-  for (const [id, texto, ic] of PESTANAS) barra.append(h('button', { type: 'button', role: 'tab', 'data-id': id, class: 'pestana', onclick: () => mostrar(id) }, icono(ic), texto));
-  await mostrar(pestanaActual);
-  return h('div', null, h('h1', null, 'Administración de la plataforma'),
+  await mostrar(pestanaDeRuta());
+  const enPanel = pestanaActual === 'panel';
+  return h('div', null, enPanel ? null : h('p', null, h('a', { href: '#/admin', class: 'ind' }, icono('arrow-left'), ' Volver al panel')),
+    h('h1', null, enPanel ? 'Panel de administración' : PESTANAS.find((x) => x[0] === pestanaActual)[1]),
     h('div', { class: 'alerta' }, 'Solo administradores con verificación en dos pasos. Aquí se gestiona la plataforma, no los datos de los usuarios: de cada persona solo se ve el correo, las fechas y el estado. Cada acción queda registrada.'), barra, contenido);
 }
