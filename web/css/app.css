@@ -549,3 +549,18 @@ svg.grafico text{fill:currentColor}.gt{font-size:10px;opacity:.75}.gv{font-size:
 @media(max-width:900px){.widget[data-span='3'],.widget[data-span='4']{grid-column:span 6}.widget[data-span='8']{grid-column:span 12}}
 @media(max-width:600px){.widget{grid-column:span 12!important}}
 @media(prefers-reduced-motion:reduce){.dash .widget{transition:none!important}}
+
+/* Mi acceso (administrador) */
+.acceso-admin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px;align-items:start}
+.acceso-admin h2{margin-top:0}
+.acceso-admin .acciones{margin-top:14px}
+dl.datos{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}
+dl.datos dt{color:var(--mut)}dl.datos dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:800px){.acceso-admin{grid-template-columns:1fr}}
+
+/* Administración: acento azul marino en lugar de verde */
+html.modo-admin{--pri:#1e3a8a;--on-pri:#fff;--pri2:#e6ecf8}
+html.modo-admin[data-tema=oscuro]{--pri:#7d9be8;--on-pri:#0a1530;--pri2:#16213d}
+html.modo-admin .sv-0{fill:var(--pri)}
+html.modo-admin .sd-0,html.modo-admin .sl{stroke:var(--pri)}
+html.modo-admin .sv-1{fill:#0e7490}html.modo-admin .sd-1{stroke:#0e7490}

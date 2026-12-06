@@ -183,9 +183,11 @@ export async function vistaAdmin(ctx) {
     const actual = h('input', { type: 'password', autocomplete: 'current-password', maxlength: 128 });
     const nueva = h('input', { type: 'password', autocomplete: 'new-password', maxlength: 128 });
     const repite = h('input', { type: 'password', autocomplete: 'new-password', maxlength: 128 });
-    return h('div', null,
-      h('div', { class: 'card' }, h('p', null, 'Sesión de administrador: ', h('b', null, (ctx.sesion && ctx.sesion.email) || '—')),
-        h('div', { class: 'fila' }, btn('Cerrar sesión', async () => { await repo.cerrarSesion(); ctx.sesion = null; location.hash = '#/acceso'; }, 'sec', 'log-out'))),
+    return h('div', { class: 'acceso-admin' },
+      h('div', { class: 'card' }, h('h2', null, 'Sesión'),
+        h('dl', { class: 'datos' }, h('dt', null, 'Correo'), h('dd', null, (ctx.sesion && ctx.sesion.email) || '—'), h('dt', null, 'Rol'), h('dd', null, h('span', { class: 'etq' }, 'Administrador')),
+          h('dt', null, 'Seguridad'), h('dd', null, 'Verificación en dos pasos activa')),
+        h('div', { class: 'acciones' }, btn('Cerrar sesión', async () => { await repo.cerrarSesion(); ctx.sesion = null; location.hash = '#/acceso'; }, 'sec', 'log-out'))),
       h('form', { class: 'card', onsubmit: async (e) => {
         e.preventDefault();
         try {
@@ -195,8 +197,8 @@ export async function vistaAdmin(ctx) {
           actual.value = nueva.value = repite.value = ''; toast('Contraseña actualizada.');
         } catch (err) { toast(err.message, true); }
       } }, h('h2', null, 'Cambiar contraseña'),
-        h('div', { class: 'grid2' }, campo('Contraseña actual', actual), campo('Contraseña nueva', nueva, '12+ caracteres con minúsculas, mayúsculas y números'), campo('Repite la nueva', repite)),
-        h('button', { type: 'submit' }, 'Cambiar contraseña')));
+        campo('Contraseña actual', actual), campo('Contraseña nueva', nueva, '12+ caracteres con minúsculas, mayúsculas y números'), campo('Repite la nueva', repite),
+        h('div', { class: 'acciones' }, h('button', { type: 'submit' }, 'Cambiar contraseña'))));
   }
 
   async function bitacora() {
