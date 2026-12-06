@@ -3,16 +3,16 @@
 </p>
 
 <p align="center">
-  <a href="https://ledger-ten-sigma.vercel.app"><img src="https://img.shields.io/badge/DEMO-ledger--ten--sigma.vercel.app-2dd4a7?style=for-the-badge&labelColor=0b1412" alt="Demo"></a>
+  <a href="https://ledger-ten-sigma.vercel.app"><img src="https://img.shields.io/badge/DEMO-ledger--ten--sigma.vercel.app-7d9be8?style=for-the-badge&labelColor=0a0b0d" alt="Demo"></a>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/JavaScript-0b1412?style=flat-square&logo=javascript&logoColor=2dd4a7" alt="JavaScript">
-  <img src="https://img.shields.io/badge/Supabase-0b1412?style=flat-square&logo=supabase&logoColor=2dd4a7" alt="Supabase">
-  <img src="https://img.shields.io/badge/PostgreSQL%20·%20RLS-0b1412?style=flat-square&logo=postgresql&logoColor=2dd4a7" alt="PostgreSQL">
-  <img src="https://img.shields.io/badge/Vercel-0b1412?style=flat-square&logo=vercel&logoColor=2dd4a7" alt="Vercel">
-  <img src="https://img.shields.io/badge/Pruebas-131%20✔-2dd4a7?style=flat-square&labelColor=0b1412" alt="Pruebas">
-  <img src="https://img.shields.io/badge/Proyecto-Instituto%20·%202026-2dd4a7?style=flat-square&labelColor=0b1412" alt="Proyecto de instituto">
+  <img src="https://img.shields.io/badge/JavaScript-0a0b0d?style=flat-square&logo=javascript&logoColor=7d9be8" alt="JavaScript">
+  <img src="https://img.shields.io/badge/Supabase-0a0b0d?style=flat-square&logo=supabase&logoColor=7d9be8" alt="Supabase">
+  <img src="https://img.shields.io/badge/PostgreSQL%20·%20RLS-0a0b0d?style=flat-square&logo=postgresql&logoColor=7d9be8" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/Vercel-0a0b0d?style=flat-square&logo=vercel&logoColor=7d9be8" alt="Vercel">
+  <img src="https://img.shields.io/badge/Pruebas-135%20✔-7d9be8?style=flat-square&labelColor=0a0b0d" alt="Pruebas">
+  <img src="https://img.shields.io/badge/Proyecto-Instituto%20·%202026-7d9be8?style=flat-square&labelColor=0a0b0d" alt="Proyecto de instituto">
 </p>
 
 ---
@@ -45,7 +45,11 @@
   </tr>
   <tr>
     <td><b>Resumen por categoría</b><br><img src="docs/capturas/resumen-claro.png" alt="Resumen por categoría de renta"></td>
-    <td><b>Registros con Excel</b><br><img src="docs/capturas/registros-oscuro.png" alt="Registros mensuales con plantilla de Excel"></td>
+    <td><b>Registros con Excel</b><br><img src="docs/capturas/registros-claro.png" alt="Registros mensuales con plantilla de Excel"></td>
+  </tr>
+  <tr>
+    <td><b>Demo guiada por la mascota</b><br><img src="docs/capturas/demo-mascota-oscuro.png" alt="Demo guiada con la mascota y su viñeta"></td>
+    <td><b>Panel de administración (widgets)</b><br><img src="docs/capturas/admin-oscuro.png" alt="Panel de administración con widgets y gráficos"></td>
   </tr>
   <tr>
     <td><b>Acceso (claro)</b><br><img src="docs/capturas/acceso-claro.png" alt="Pantalla de acceso en modo claro"></td>
@@ -62,9 +66,12 @@
 - **Rentas 1ª a 5ª**: clasificación automática de cada fuente de ingreso, con confianza y revisión sugerida en los casos ambiguos.
 - **Obligaciones, caja y compras**: calendario por último dígito de RUC, caja frente a impuestos, validador de crédito fiscal e importación SIRE.
 - **Registros en Excel**: plantilla `.xlsx` legible con los 12 meses y solo las columnas de tu perfil, importación de `.xlsx` y `.csv`, y exportación.
-- **Demo guiada** de 11 pasos con un negocio ficticio, antes de usar tus datos.
-- **Diseño**: minimalista, modo claro y oscuro, menú lateral fijable, iconos SVG y animaciones suaves que respetan `prefers-reduced-motion`.
-- **Panel de administración** (`#/admin`): gestión de usuarios, permisos, reglas y bitácora (ver más abajo).
+- **Demo guiada por una mascota** de 11 pasos: un personaje blanco de ojos que siguen el cursor y delineado azul te enseña cada pantalla con viñetas, con un negocio ficticio, antes de usar tus datos (en la web y en la app).
+- **Reglas por año** (2020 a hoy): al elegir un ejercicio, todo se calcula con las reglas de ese año; el administrador edita cada año por separado y crea el año nuevo sin redesplegar.
+- **Anuncios** del administrador, visibles como avisos dentro de la app y en el acceso.
+- **App para Android** descargable desde la web, con el mismo diseño y detalles de desenfoque y vidrio muy puntuales.
+- **Diseño**: minimalista con acento azul marino en toda la web, modo claro y oscuro, menú lateral fijable, iconos SVG, desenfoque y vidrio solo en detalles pequeños, y animaciones suaves que respetan `prefers-reduced-motion`.
+- **Panel de administración** (`#/admin`): panel editable con widgets y gráficos (arrastrar, ocultar, restablecer), usuarios, reglas y cronogramas por año, anuncios y bitácora (ver más abajo).
 
 ### Roles
 
@@ -84,7 +91,7 @@ Solo para administradores con verificación en dos pasos. Todo pasa por funcione
 
 | Pestaña | Qué permite |
 |---|---|
-| Resumen | Solo conteos de la plataforma (usuarios, reglas, cronogramas…), sin datos de nadie |
+| Panel | Widgets reordenables como en el panel de usuario, con gráficos (altas por mes, usuarios por estado) y solo conteos de la plataforma (usuarios, reglas, cronogramas…), sin datos de nadie |
 | Usuarios | Buscar por correo, ver alta, último acceso y estado; dar o quitar administrador, bloquear, desbloquear y eliminar |
 | Reglas | Editor por secciones (General, Régimen 3ª, 1ª·4ª·5ª, 2ª Capital, Caja e IGV·Compras, Alertas, Normas): se cambian UIT, tasas, escalas y plazos; muestra los cambios, valida y publica. Cada año (2020 a hoy) tiene sus propias reglas y se edita por separado; «Crear un año nuevo» copia el año anterior para actualizarlo. Rige para todos en ~1 minuto, sin redesplegar. JSON avanzado disponible |
 | Cronogramas | Tabla de 12 periodos × 7 fechas por año, validada antes de publicar. «Crear un año nuevo» copia el más reciente corriendo las fechas, para corregirlas con las oficiales |
@@ -116,7 +123,7 @@ El usuario declara **fuentes de ingreso** (por qué le pagan, qué documento se 
 ## Desarrollo
 ```powershell
 npm install
-npm test            # motor, clasificador, Excel/CSV y aislamiento RLS (131 pruebas)
+npm test            # motor, clasificador, Excel/CSV y aislamiento RLS (135 pruebas)
 npm run serve       # http://localhost:5173
 npm run build       # genera dist/ y revisa que no haya claves secretas
 ```
