@@ -112,7 +112,6 @@ let menuListo = false;
 function cascaron(titulo, contenido, ruta) {
   raizHtml.classList.remove('nav-open');
   if (!menuListo) { menuListo = true; document.addEventListener('keydown', (e) => { if (e.key === 'Escape') raizHtml.classList.remove('nav-open'); }); }
-  raizHtml.classList.toggle('modo-admin', Boolean(ctx.esAdmin));
   const habilitada = (k) => ctx.actual || ctx.esAdmin || k === 'perfil' || k === 'cuenta';
   const grupos = (ctx.esAdmin ? [['admin']] : GRUPOS_MENU.map((g) => g.filter((k) => RUTAS[k] && k !== 'admin'))).filter((g) => g.length);
   const itemsAdmin = [['panel', 'Panel', 'layout'], ...PESTANAS];

@@ -65,6 +65,7 @@ public class MainActivity extends AppCompatActivity {
 
     private WebView web;
     private FrameLayout raiz;
+    private FrameLayout contenido;
     private View carga;
     private ValueCallback<Uri[]> selectorArchivos;
     private WindowInsetsControllerCompat controlBarras;
@@ -86,9 +87,12 @@ public class MainActivity extends AppCompatActivity {
 
         raiz = new FrameLayout(this);
         raiz.setBackgroundColor(getColor(R.color.marca));
+        // La web va en un contenedor con margen igual a las barras del sistema: así su cabecera nunca queda bajo la barra de estado.
+        contenido = new FrameLayout(this);
         web = new WebView(this);
         web.setBackgroundColor(Color.TRANSPARENT);
-        raiz.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        contenido.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        raiz.addView(contenido, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         // Pantalla de carga con la marca; al terminar se desvanece con un desenfoque (Android 12+).
         FrameLayout velo = new FrameLayout(this);
@@ -105,7 +109,7 @@ public class MainActivity extends AppCompatActivity {
         ViewCompat.setOnApplyWindowInsetsListener(raiz, (v, insets) -> {
             Insets b = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             Insets t = insets.getInsets(WindowInsetsCompat.Type.ime());
-            web.setPadding(b.left, b.top, b.right, Math.max(b.bottom, t.bottom));
+            contenido.setPadding(b.left, b.top, b.right, Math.max(b.bottom, t.bottom));
             return WindowInsetsCompat.CONSUMED;
         });
 
@@ -181,7 +185,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        if (web != null) { raiz.removeView(web); web.destroy(); }
+        if (web != null) { contenido.removeView(web); web.destroy(); }
         super.onDestroy();
     }
 
@@ -225,6 +229,19 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /** Convierte «#rgb», «#rrggbb» o «rgb(r, g, b)» (lo que entrega la web) en un color; si no se entiende, usa el de reserva. */
+    private static int leerColor(String texto, int reserva) {
+        if (texto == null) return reserva;
+        String t = texto.trim();
+        try {
+            if (t.matches("#[0-9a-fA-F]{3}")) t = "#" + t.charAt(1) + t.charAt(1) + t.charAt(2) + t.charAt(2) + t.charAt(3) + t.charAt(3);
+            if (t.matches("#[0-9a-fA-F]{6}")) return Color.parseColor(t);
+            Matcher m = Pattern.compile("rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)(?:,\\s*([\\d.]+))?").matcher(t);
+            if (m.find() && (m.group(4) == null || Float.parseFloat(m.group(4)) > 0.5f)) return Color.rgb(Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3)));
+        } catch (RuntimeException ignorada) { /* color no válido */ }
+        return reserva;
+    }
+
     private WebResourceResponse respuesta404() {
         return new WebResourceResponse("text/plain", "utf-8", 404, "No encontrado", new HashMap<>(), new java.io.ByteArrayInputStream(new byte[0]));
     }
@@ -234,7 +251,7 @@ public class MainActivity extends AppCompatActivity {
      * (2) redirige las descargas de archivos generados en la web (blob:) al puente nativo.
      */
     private static final String SCRIPT_PUENTE = "(function(){if(window.__ledgerPuente)return;window.__ledgerPuente=1;"
-            + "function t(){try{LedgerNativo.tema(document.documentElement.dataset.tema==='oscuro',getComputedStyle(document.body).backgroundColor)}catch(e){}}"
+            + "function t(){try{LedgerNativo.tema(document.documentElement.dataset.tema==='oscuro',getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())}catch(e){}}"
             + "t();new MutationObserver(t).observe(document.documentElement,{attributes:true,attributeFilter:['data-tema','class']});"
             + "var o=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){var a=this;"
             + "if(a.download&&a.href.indexOf('blob:')===0){fetch(a.href).then(function(r){return r.blob()}).then(function(b){var f=new FileReader();"
@@ -243,14 +260,11 @@ public class MainActivity extends AppCompatActivity {
 
     /** Funciones nativas que la web puede pedir. Solo se carga contenido propio empaquetado, así que el puente no queda expuesto a terceros. */
     public class Puente {
-        private final Pattern RGB = Pattern.compile("rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)");
-
         @JavascriptInterface
         public void tema(boolean oscuro, String fondo) {
             runOnUiThread(() -> {
                 int c = oscuro ? getColor(R.color.fondo_oscuro) : getColor(R.color.fondo_claro);
-                Matcher m = RGB.matcher(fondo == null ? "" : fondo);
-                if (m.find()) c = Color.rgb(Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3)));
+                c = leerColor(fondo, c);
                 raiz.setBackgroundColor(c);
                 controlBarras.setAppearanceLightStatusBars(!oscuro);
                 controlBarras.setAppearanceLightNavigationBars(!oscuro);
@@ -279,5 +293,5 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /** Versión mostrada al sitio (se ve en el agente de usuario). */
-    static final class BuildVersion { static final String NOMBRE = "1.1"; private BuildVersion() { } }
+    static final class BuildVersion { static final String NOMBRE = "1.3"; private BuildVersion() { } }
 }

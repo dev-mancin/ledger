@@ -34,7 +34,7 @@ def tabla(cab, filas, anchos=None):
     t = d.add_table(rows=1, cols=len(cab)); t.style = 'Table Grid'; t.alignment = WD_TABLE_ALIGNMENT.CENTER
     for i, c in enumerate(cab):
         cel = t.rows[0].cells[i]; cel.text = ''; r = cel.paragraphs[0].add_run(c); r.bold = True; r.font.size = Pt(9.5)
-        r.font.color.rgb = RGBColor(255, 255, 255); sombrear(cel, '0B6B57')
+        r.font.color.rgb = RGBColor(255, 255, 255); sombrear(cel, '1E3A8A')
     for f in filas:
         cels = t.add_row().cells
         for i, v in enumerate(f):
