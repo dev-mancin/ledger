@@ -72,10 +72,9 @@
 |---|:---:|:---:|:---:|
 | Ver y editar sus contribuyentes | — | ✔ | según permiso |
 | Invitar y revocar contadores | — | ✔ | — |
-| Ver usuarios y contribuyentes de la plataforma | ✔ | — | — |
+| Ver quién se registró (correo, fechas y estado) | ✔ | — | — |
 | Dar o quitar el rol de administrador | ✔ | — | — |
 | Bloquear o eliminar usuarios | ✔ | — | — |
-| Cambiar permisos de acceso de contadores | ✔ | — | — |
 | Publicar, editar y borrar reglas y cronogramas | ✔ | — | — |
 | Ver la bitácora de administración | ✔ | — | — |
 
@@ -85,13 +84,13 @@ Solo para administradores con verificación en dos pasos. Todo pasa por funcione
 
 | Pestaña | Qué permite |
 |---|---|
-| Resumen | Conteos de usuarios, contribuyentes, registros, accesos, reglas y cronogramas (sin montos) |
-| Usuarios | Buscar, dar o quitar administrador, bloquear, desbloquear y eliminar |
-| Contribuyentes | Lista de contribuyentes con propietario, régimen y cantidad de meses |
-| Accesos | Cambiar permiso (lectura o edición) o revocar el acceso de un contador |
+| Resumen | Solo conteos de la plataforma (usuarios, reglas, cronogramas…), sin datos de nadie |
+| Usuarios | Buscar por correo, ver alta, último acceso y estado; dar o quitar administrador, bloquear, desbloquear y eliminar |
 | Reglas | Ver, editar, publicar y eliminar versiones de reglas, con validación |
 | Cronogramas | Ver, editar, publicar y eliminar cronogramas de vencimientos |
 | Bitácora | Historial de las acciones de los administradores |
+
+Privacidad: el administrador **gestiona la plataforma, no usa el servicio**. No puede crear perfiles tributarios (si quiere usar Ledger, se crea otra cuenta), solo ve las pantallas de Administración y Cuenta, y de cada usuario solo conoce el correo, las fechas y el estado; nunca nombres de contribuyentes, montos ni accesos entre personas. Esto se aplica también en la base de datos (migración `0008`).
 
 Reglas de seguridad: nadie puede quitarse el rol de administrador, bloquearse ni eliminarse a sí mismo; no se elimina a un administrador sin quitarle antes el rol; el dueño siempre conserva su acceso de edición.
 
@@ -121,7 +120,7 @@ npm run build       # genera dist/ y revisa que no haya claves secretas
 ```
 
 ## Base de datos (proyecto Supabase `tributape`)
-Migraciones en `supabase/migrations/`: `0001` esquema, RLS y MFA; `0002` semilla opcional de reglas; `0003` fuentes de ingreso; `0004` 2ª categoría; `0005` eliminar cuenta y latido; `0006` gestión tributaria; `0007` panel de administración (funciones `admin_*` y bitácora). Para un proyecto nuevo, pega los SQL en el editor de Supabase en orden.
+Migraciones en `supabase/migrations/`: `0001` esquema, RLS y MFA; `0002` semilla opcional de reglas; `0003` fuentes de ingreso; `0004` 2ª categoría; `0005` eliminar cuenta y latido; `0006` gestión tributaria; `0007` panel de administración (funciones `admin_*` y bitácora); `0008` el administrador no ve datos de contribuyentes ni crea perfiles. Para un proyecto nuevo, pega los SQL en el editor de Supabase en orden.
 
 Ajustes de Auth: confirmación de correo, registros anónimos desactivados, contraseña ≥ 12 con mayúsculas/minúsculas/dígitos, TOTP habilitado.
 

@@ -11,11 +11,10 @@ const parse = (t) => {
 };
 const ETQ_ACCION = {
   admin_otorgado: 'Administrador otorgado', admin_quitado: 'Administrador quitado', usuario_bloqueado: 'Usuario bloqueado', usuario_desbloqueado: 'Usuario desbloqueado',
-  usuario_eliminado: 'Usuario eliminado', membresia_cambiada: 'Permiso de acceso cambiado', reglas_insert: 'Reglas publicadas', reglas_update: 'Reglas editadas', reglas_delete: 'Reglas eliminadas',
+  usuario_eliminado: 'Usuario eliminado', reglas_insert: 'Reglas publicadas', reglas_update: 'Reglas editadas', reglas_delete: 'Reglas eliminadas',
   cronograma_insert: 'Cronograma publicado', cronograma_update: 'Cronograma editado', cronograma_delete: 'Cronograma eliminado',
 };
-const PESTANAS = [['resumen', 'Resumen', 'home'], ['usuarios', 'Usuarios', 'users'], ['contribuyentes', 'Contribuyentes', 'building'], ['accesos', 'Accesos', 'shield'],
-  ['reglas', 'Reglas', 'file-text'], ['cronogramas', 'Cronogramas', 'calendar'], ['bitacora', 'Bitácora', 'list']];
+const PESTANAS = [['resumen', 'Resumen', 'home'], ['usuarios', 'Usuarios', 'users'], ['reglas', 'Reglas', 'file-text'], ['cronogramas', 'Cronogramas', 'calendar'], ['bitacora', 'Bitácora', 'list']];
 let pestanaActual = 'resumen';
 
 const tabla = (cab, filas, vacio = 'Sin datos.') => (filas.length
@@ -41,7 +40,7 @@ export async function vistaAdmin(ctx) {
     return h('div', null,
       h('div', { class: 'admin-kpis' }, k('Usuarios', r.usuarios), k('Con correo confirmado', r.confirmados), k('Bloqueados', r.bloqueados), k('Administradores', r.administradores),
         k('Contribuyentes', r.contribuyentes), k('Meses registrados', r.registros), k('Accesos de contador activos', r.membresias_activas), k('Versiones de reglas', r.versiones_reglas), k('Cronogramas', r.cronogramas)),
-      h('p', { class: 'mut' }, 'Estas cifras son conteos de la plataforma. Los montos y datos financieros de los usuarios no se muestran en este panel.'));
+      h('p', { class: 'mut' }, 'Solo conteos de la plataforma. Los datos tributarios y financieros de los usuarios no se muestran en este panel.'));
   }
 
   async function usuarios() {
@@ -58,7 +57,6 @@ export async function vistaAdmin(ctx) {
           h('td', null, dia(u.creado_en)), h('td', null, fecha(u.ultimo_acceso)),
           h('td', null, u.bloqueado ? h('span', { class: 'etq mal' }, 'Bloqueado') : u.confirmado ? h('span', { class: 'etq' }, 'Activo') : h('span', { class: 'etq mal' }, 'Sin confirmar')),
           h('td', null, u.es_admin ? h('span', { class: 'etq' }, 'Administrador') : 'Usuario'),
-          h('td', { class: 'n' }, String(u.contribuyentes)), h('td', { class: 'n' }, String(u.membresias)),
           h('td', { class: 'acciones' }, yoMismo ? h('span', { class: 'mut' }, '—') : h('div', { class: 'fila' },
             btn(u.es_admin ? 'Quitar admin' : 'Hacer admin', () => accion(() => repo.adminDarAdmin(u.id, !u.es_admin), u.es_admin ? 'Rol de administrador quitado.' : 'Ahora es administrador.',
               u.es_admin ? `¿Quitar el rol de administrador a ${u.email}?` : `¿Dar acceso total de administrador a ${u.email}?`)),
@@ -70,27 +68,8 @@ export async function vistaAdmin(ctx) {
     };
     filtro.addEventListener('input', pintar); pintar();
     return h('div', null, h('div', { class: 'card' }, h('div', { class: 'fila' }, h('div', null, campo('Buscar', filtro)))),
-      h('div', { class: 'card tablaw' }, h('table', null, h('thead', null, h('tr', null, ['Correo', 'Alta', 'Último acceso', 'Estado', 'Rol'].map((c) => h('th', null, c)), h('th', { class: 'n' }, 'Contribuyentes'), h('th', { class: 'n' }, 'Accesos'), h('th', null, 'Acciones'))), cuerpo)),
+      h('div', { class: 'card tablaw' }, h('table', null, h('thead', null, h('tr', null, ['Correo', 'Alta', 'Último acceso', 'Estado', 'Rol'].map((c) => h('th', null, c)), h('th', null, 'Acciones'))), cuerpo)),
       h('p', { class: 'mut' }, `${lista.length} usuario(s). Máximo 500 más recientes.`));
-  }
-
-  async function contribuyentes() {
-    const l = await repo.adminContribuyentes();
-    return tabla([{ t: 'Nombre' }, { t: 'Tipo' }, { t: 'Régimen' }, { t: 'Rentas' }, { t: 'Propietario' }, { t: 'Alta' }, { t: 'Meses', n: 1 }, { t: 'Accesos', n: 1 }],
-      l.map((c) => h('tr', null, h('td', null, c.nombre), h('td', null, c.tipo_persona), h('td', null, c.regimen_actual || '—'), h('td', null, (c.rentas || []).join(', ') || '—'),
-        h('td', null, c.propietario || '—'), h('td', null, dia(c.creado_en)), h('td', { class: 'n' }, String(c.registros)), h('td', { class: 'n' }, String(c.miembros)))), 'Aún no hay contribuyentes.');
-  }
-
-  async function accesos() {
-    const l = await repo.adminMembresias();
-    return h('div', null, h('p', { class: 'mut' }, 'Accesos de contadores y dueños a cada contribuyente. Puedes cambiar el permiso o revocar. El dueño siempre conserva su acceso de edición.'),
-      tabla([{ t: 'Contribuyente' }, { t: 'Usuario' }, { t: 'Rol' }, { t: 'Permiso' }, { t: 'Estado' }, { t: 'Acciones' }],
-        l.map((m) => h('tr', null, h('td', null, m.contribuyente), h('td', null, m.usuario || '—'), h('td', null, m.rol),
-          h('td', null, h('span', { class: 'etq' }, m.permiso)), h('td', null, m.estado === 'activa' ? h('span', { class: 'etq' }, 'Activa') : h('span', { class: 'etq mal' }, 'Revocada')),
-          h('td', null, m.rol === 'dueno' ? h('span', { class: 'mut' }, '—') : h('div', { class: 'fila' },
-            btn(m.permiso === 'edicion' ? 'Pasar a lectura' : 'Dar edición', () => accion(() => repo.adminCambiarMembresia(m.id, m.permiso === 'edicion' ? 'lectura' : 'edicion', m.estado), 'Permiso actualizado.')),
-            btn(m.estado === 'activa' ? 'Revocar' : 'Reactivar', () => accion(() => repo.adminCambiarMembresia(m.id, m.permiso, m.estado === 'activa' ? 'revocada' : 'activa'), 'Acceso actualizado.',
-              m.estado === 'activa' ? `¿Revocar el acceso de ${m.usuario} a ${m.contribuyente}?` : null), m.estado === 'activa' ? 'peligro' : 'sec'))))), 'No hay accesos.'));
   }
 
   async function reglas() {
@@ -161,7 +140,7 @@ export async function vistaAdmin(ctx) {
         l.map((b) => h('tr', null, h('td', null, fecha(b.en)), h('td', null, b.admin || '—'), h('td', null, ETQ_ACCION[b.accion] || b.accion), h('td', null, b.objetivo || '—'))), 'Todavía no hay acciones registradas.'));
   }
 
-  const VISTAS = { resumen, usuarios, contribuyentes, accesos, reglas, cronogramas, bitacora };
+  const VISTAS = { resumen, usuarios, reglas, cronogramas, bitacora };
   const barra = h('div', { class: 'pestanas', role: 'tablist', 'aria-label': 'Secciones de administración' });
   async function mostrar(id) {
     pestanaActual = id;
@@ -172,5 +151,5 @@ export async function vistaAdmin(ctx) {
   for (const [id, texto, ic] of PESTANAS) barra.append(h('button', { type: 'button', role: 'tab', 'data-id': id, class: 'pestana', onclick: () => mostrar(id) }, icono(ic), texto));
   await mostrar(pestanaActual);
   return h('div', null, h('h1', null, 'Administración de la plataforma'),
-    h('div', { class: 'alerta' }, 'Solo administradores con verificación en dos pasos. Cada acción queda registrada en la bitácora.'), barra, contenido);
+    h('div', { class: 'alerta' }, 'Solo administradores con verificación en dos pasos. Aquí se gestiona la plataforma, no los datos de los usuarios: de cada persona solo se ve el correo, las fechas y el estado. Cada acción queda registrada.'), barra, contenido);
 }
