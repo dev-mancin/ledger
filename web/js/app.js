@@ -148,7 +148,7 @@ function cascaron(titulo, contenido, ruta) {
   const barra = h('header', { class: 'topbar' },
     h('button', { type: 'button', class: 'icon-btn nav-toggle', 'aria-label': 'Abrir menú', 'aria-controls': 'sidebar', onclick: () => raizHtml.classList.toggle('nav-open') }, icono('menu')),
     h('span', { class: 'topbar-title' }, RUTAS[ruta].t),
-    h('div', { class: 'topbar-actions' }, enDemo() ? h('button', { type: 'button', class: 'sec chip-demo', title: 'Estás viendo datos de ejemplo', onclick: () => { iniciarTutorial(0); location.hash = '#/panel'; window.dispatchEvent(new HashChangeEvent('hashchange')); } }, 'Demo · ver guía') : null, selector, anio, botonTema()));
+    h('div', { class: 'topbar-actions' }, enDemo() ? h('button', { type: 'button', class: 'sec chip-demo', title: 'Estás viendo datos de ejemplo', onclick: () => { iniciarTutorial(0); location.hash = '#/panel'; window.dispatchEvent(new HashChangeEvent('hashchange')); } }, 'Demo · ver guía') : null, selector, ctx.esAdmin ? null : anio, botonTema()));
   const tuto = enDemo() ? montarTutorial({ terminar: terminarDemo }) : null;
   return [lateral, scrim, tuto, h('div', { class: 'app-main' }, barra,
     h('main', { id: 'principal' }, bannerAnuncios(ctx.anuncios), avisoLegal(), ctx.reglas.provisional ? h('div', { class: 'alerta aviso' }, h('b', null, 'Reglas provisionales'), MENSAJE_PROVISIONAL(ctx.reglas)) : null, contenido),

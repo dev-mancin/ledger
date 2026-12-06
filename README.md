@@ -168,3 +168,12 @@ Esta información es **solo del repositorio**; la web no la muestra.
 ## Reglas por año
 
 `web/js/data/reglas-AAAA.json` existe para 2020–2026 y el selector de ejercicio usa las reglas del año elegido. Los de 2020–2025 los genera `node scripts/generar-reglas-anuales.mjs` a partir de la estructura 2026: cambian la UIT (con su decreto supremo), la vigencia y los topes expresados en UIT; **el resto de parámetros se copia del 2026 y está por verificar año por año**. Los cronogramas de SUNAT solo se incluyen para 2026: en otros años la app usa uno provisional y no calcula vencimientos con él hasta que el administrador cargue el oficial.
+
+## App para Android
+
+Proyecto de Android Studio en `android/` (paquete `pe.ledger.app`, Android 10+). Lleva **toda la web dentro de la app** (archivos empaquetados, mismo diseño y mismas pantallas) y añade lo nativo: pantalla de carga con desenfoque, barras del sistema que siguen el tema claro/oscuro, guardado de Excel/CSV/calendarios en «Descargas», selector de archivos para importar y botón atrás. Las cuentas y datos siguen en Supabase; el modo local funciona sin conexión.
+
+- **Compilar y publicar el APK:** `npm run apk` empaqueta la web, compila con Gradle (usa el JDK de Android Studio) y deja `web/descargas/ledger.apk` y `version.json` (versión, tamaño y SHA-256). La web ofrece la descarga en la pantalla de acceso («Descargar la app»).
+- **Firma:** el APK se firma con `android/keystore/ledger.jks`, descrito en `android/keystore.properties`. Ambos están **fuera de Git**: guárdalos en un lugar seguro; sin ellos no se pueden publicar actualizaciones que se instalen sobre la versión anterior.
+- **Abrir en Android Studio:** abre la carpeta `android/`. Antes ejecuta `npm run apk` una vez para generar `app/src/main/assets/web/` (no se versiona).
+- **Seguridad:** la app solo carga su contenido empaquetado desde un origen https virtual, con la misma política CSP del sitio; los enlaces externos se abren en el navegador; no permite acceso a archivos locales ni tráfico sin cifrar.

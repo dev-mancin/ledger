@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.Ledger" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/marca</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowSplashScreenBackground">@color/marca</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_marca</item>
+    </style>
+</resources>

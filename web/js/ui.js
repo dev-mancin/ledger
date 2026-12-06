@@ -151,3 +151,27 @@ export function bannerAnuncios(lista) {
     return caja;
   }));
 }
+
+/** ¿La web corre dentro de la app de Android? (la app añade «LedgerAndroid» al agente de usuario). */
+export const enAppAndroid = () => /LedgerAndroid\//.test(navigator.userAgent);
+
+/** Ventana de descarga del APK. Si el sitio aún no lo incluye, avisa que está en desarrollo. */
+export async function descargarApp() {
+  let info = null;
+  try { const r = await fetch('descargas/version.json', { cache: 'no-cache' }); if (r.ok) info = await r.json(); } catch { /* sin conexión */ }
+  if (!info) return appEnDesarrollo();
+  if (document.getElementById('dlg-app')) return;
+  const cerrar = () => { dlg.close(); dlg.remove(); };
+  const mb = (info.bytes / 1048576).toFixed(1);
+  const dlg = h('dialog', { id: 'dlg-app', class: 'dialogo', 'aria-labelledby': 'dlg-app-t' },
+    h('div', { class: 'dialogo-ic' }, icono('smartphone')),
+    h('h2', { id: 'dlg-app-t' }, 'Ledger para Android'),
+    h('p', { class: 'mut' }, `Versión ${info.version} · ${mb} MB · Android ${info.android_minimo >= 29 ? '10' : info.android_minimo} o superior.`),
+    h('p', { class: 'mut peq' }, 'Al abrir el archivo, Android te pedirá permitir la instalación desde este navegador. Es normal: la app no se distribuye por Play Store.'),
+    h('details', { class: 'huella' }, h('summary', null, 'Verificar la descarga (SHA-256)'), h('code', null, info.sha256)),
+    h('div', { class: 'acciones' }, h('a', { class: 'btn', href: 'descargas/ledger.apk', download: 'ledger.apk', onclick: () => setTimeout(cerrar, 400) }, icono('download'), 'Descargar APK'),
+      h('button', { type: 'button', class: 'sec', onclick: cerrar }, 'Cerrar')));
+  dlg.addEventListener('cancel', () => dlg.remove());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) cerrar(); });
+  document.body.append(dlg); dlg.showModal();
+}

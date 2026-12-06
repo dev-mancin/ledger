@@ -1,0 +1,15 @@
+# Local / generado
+local.properties
+.gradle/
+build/
+app/build/
+.idea/
+*.iml
+captures/
+# La web empaquetada se genera con `npm run apk` (node scripts/compilar-apk.mjs)
+app/src/main/assets/web/
+# Firma: NUNCA subir
+keystore/
+keystore.properties
+*.jks
+*.keystore

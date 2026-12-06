@@ -1,4 +1,4 @@
-import { h, campo, toast, marcaGrande, botonTema, appEnDesarrollo, bannerAnuncios } from '../ui.js';
+import { h, campo, toast, marcaGrande, botonTema, descargarApp, enAppAndroid, bannerAnuncios } from '../ui.js';
 import { icono } from '../icons.js';
 import { VERSION_LEGAL } from '../data/legal.js';
 
@@ -60,12 +60,12 @@ export function vistaAcceso(ctx, entrarLocal) {
     h('p', { class: 'mut' }, 'La demo guiada te enseña Ledger paso a paso con un negocio ficticio, en este navegador y sin enviar nada. Al terminar empiezas con tus propios datos. El modo local guarda tus datos solo aquí y no se pueden compartir con un contador.'),
     h('div', { class: 'acciones' }, h('button', { type: 'button', onclick: () => entrarLocal(true) }, 'Ver demo guiada'), h('button', { type: 'button', class: 'sec', onclick: () => entrarLocal(false) }, 'Empezar con mis datos (modo local)')));
   const descarga = h('div', { class: 'card descarga' }, h('div', { class: 'descarga-txt' }, h('h2', null, 'Ledger en tu celular'), h('p', { class: 'mut' }, 'Lleva tu orientación tributaria a todas partes.')),
-    h('button', { type: 'button', class: 'sec', onclick: appEnDesarrollo }, icono('download'), 'Descargar la app'));
+    h('button', { type: 'button', class: 'sec', onclick: descargarApp }, icono('download'), 'Descargar la app'));
 
   return [h('main', { id: 'principal', class: 'centro' }, h('div', { class: 'tema-flotante' }, botonTema()), marcaGrande(), bannerAnuncios(ctx.anuncios),
     h('div', { class: 'aviso-legal' }, 'Orientación tributaria referencial para MYPES y personas naturales (Perú). No reemplaza a un contador. Nunca te pediremos tu Clave SOL en esta pantalla.'),
     nube ? [titulo, form] : h('div', { class: 'alerta aviso' }, h('b', null, 'La nube no está configurada'), 'Solo está disponible el modo local. Completa js/config.js para activar cuentas.'),
-    local, descarga,
+    local, enAppAndroid() ? null : descarga,
     h('p', { class: 'mut centrado' }, h('a', { href: '#/legal' }, 'Privacidad y términos')))];
 }
 

@@ -11,7 +11,8 @@
     "test:motor": "node --test \"tests/**/*.test.mjs\"",
     "test:rls": "node --test \"supabase/tests/**/*.test.mjs\"",
     "serve": "node scripts/serve.mjs",
-    "build": "node scripts/build-deploy.mjs"
+    "build": "node scripts/build-deploy.mjs",
+    "apk": "node scripts/compilar-apk.mjs"
   },
   "keywords": [],
   "author": "",
