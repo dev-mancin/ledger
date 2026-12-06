@@ -216,5 +216,5 @@ export async function vistaAdmin(ctx) {
   const enPanel = pestanaActual === 'panel';
   return h('div', null, enPanel ? null : h('p', null, h('a', { href: '#/admin', class: 'ind' }, icono('arrow-left'), ' Volver al panel')),
     h('h1', null, enPanel ? 'Panel de administración' : PESTANAS.find((x) => x[0] === pestanaActual)[1]),
-    h('div', { class: 'alerta' }, 'Solo administradores con verificación en dos pasos. Aquí se gestiona la plataforma, no los datos de los usuarios: de cada persona solo se ve el correo, las fechas y el estado. Cada acción queda registrada.'), barra, contenido);
+    h('div', { class: 'alerta' }, 'Solo administradores con verificación en dos pasos. Aquí se gestiona la plataforma, no los datos de los usuarios: de cada persona solo se ve el correo, las fechas y el estado. Cada acción queda registrada.'), contenido);
 }
