@@ -1,6 +1,7 @@
 // Demo guiada: recorre la web con datos de ejemplo y termina llevando al usuario a usar sus propios datos.
 import { h } from '../ui.js';
 import { icono } from '../icons.js';
+import { crearMascota } from '../mascota.js';
 
 const CLAVE = 'ledger:tutorial';
 const porTexto = (sel, txt) => [...document.querySelectorAll(sel)].find((e) => e.textContent.includes(txt));
@@ -36,7 +37,7 @@ export function montarTutorial({ terminar }) {
   const n = pasoTutorial(); const p = PASOS[n];
   const cerrar = () => { cerrarTutorial(); window.dispatchEvent(new HashChangeEvent('hashchange')); };
   const puntos = h('div', { class: 'tuto-puntos', 'aria-hidden': 'true' }, PASOS.map((_, i) => h('i', { class: i === n ? 'on' : i < n ? 'hecho' : '' })));
-  return h('aside', { class: 'tuto', role: 'dialog', 'aria-label': 'Demo guiada', 'aria-live': 'polite' },
+  const vineta = h('div', { class: 'vineta' },
     h('div', { class: 'tuto-top' }, h('span', { class: 'tuto-paso' }, `Demo · paso ${n + 1} de ${PASOS.length}`),
       h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Cerrar la guía', title: 'Cerrar la guía (la demo sigue)', onclick: cerrar }, icono('x'))),
     h('h3', null, p.titulo), h('p', null, p.texto), puntos,
@@ -44,6 +45,8 @@ export function montarTutorial({ terminar }) {
       n > 0 ? h('button', { type: 'button', class: 'sec', onclick: () => irAPaso(n - 1) }, 'Anterior') : h('span'),
       p.final ? h('div', { class: 'fila' }, h('button', { type: 'button', class: 'sec', onclick: cerrar }, 'Seguir explorando'), h('button', { type: 'button', onclick: terminar }, 'Usar mis datos'))
         : h('button', { type: 'button', onclick: () => irAPaso(n + 1) }, 'Siguiente')));
+  // La mascota «habla»: cada paso nuevo la hace saltar un poco y la viñeta sale de ella.
+  return h('aside', { class: 'tuto', role: 'dialog', 'aria-label': 'Demo guiada con la mascota de Ledger', 'aria-live': 'polite' }, vineta, crearMascota({ tam: 112 }));
 }
 
 /** Resalta el elemento del paso actual (si lo hay). Se llama después de pintar la pantalla. */

@@ -17,7 +17,7 @@ console.log('1/4 Preparando la web…');
 execFileSync(process.execPath, [join(raiz, 'scripts', 'build-deploy.mjs')], { stdio: 'inherit', cwd: raiz });
 const assets = join(android, 'app', 'src', 'main', 'assets', 'web');
 rmSync(assets, { recursive: true, force: true });
-cpSync(join(raiz, 'dist'), assets, { recursive: true, filter: (s) => !/[\/]descargas([\/]|$)/.test(s) && !/\.htaccess$/.test(s) });
+cpSync(join(raiz, 'dist'), assets, { recursive: true, filter: (s) => !/[\\/]descargas([\\/]|$)/.test(s) && !/\.htaccess$/.test(s) });
 
 console.log('2/4 Configurando el SDK…');
 writeFileSync(join(android, 'local.properties'), `sdk.dir=${sdk.replaceAll('\\', '/')}\n`);
