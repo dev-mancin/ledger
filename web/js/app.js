@@ -17,7 +17,7 @@ import { vistaResumen } from './views/resumen.js';
 import { vistaSimulador } from './views/simulador.js';
 import { vistaTrabajo } from './views/trabajo.js';
 import { vistaCalendario } from './views/calendario.js';
-import { vistaAdmin } from './views/admin.js';
+import { vistaAdmin, PESTANAS, pestanaDeRuta } from './views/admin.js';
 import { cargarEjemplo } from './data/ejemplo.js';
 import { elegirRemotos } from './data/validacion.js';
 import { vistaCaja } from './views/caja.js';
@@ -114,8 +114,12 @@ function cascaron(titulo, contenido, ruta) {
   if (!menuListo) { menuListo = true; document.addEventListener('keydown', (e) => { if (e.key === 'Escape') raizHtml.classList.remove('nav-open'); }); }
   const habilitada = (k) => ctx.actual || ctx.esAdmin || k === 'perfil' || k === 'cuenta';
   const grupos = (ctx.esAdmin ? [['admin']] : GRUPOS_MENU.map((g) => g.filter((k) => RUTAS[k] && k !== 'admin'))).filter((g) => g.length);
+  const itemsAdmin = [['panel', 'Panel', 'layout'], ...PESTANAS];
+  const enlaces = ctx.esAdmin
+    ? [h('ul', { class: 'nav-list' }, itemsAdmin.map(([id, texto, ic]) => h('li', null, h('a', { href: id === 'panel' ? '#/admin' : `#/admin?t=${id}`, class: `nav-item-link${id === pestanaDeRuta() ? ' act' : ''}`, 'aria-current': id === pestanaDeRuta() ? 'page' : null },
+      h('span', { class: 'nav-icon' }, icono(ic)), h('span', { class: 'nav-label' }, texto)))))] : null;
   const menu = h('nav', { class: 'sidebar-nav', id: 'menu-principal', 'aria-label': 'Principal' },
-    grupos.map((g, i) => [i > 0 ? h('div', { class: 'nav-divider', role: 'presentation' }) : null,
+    enlaces || grupos.map((g, i) => [i > 0 ? h('div', { class: 'nav-divider', role: 'presentation' }) : null,
       h('ul', { class: 'nav-list' }, g.map((k) => h('li', null,
         h('a', { href: `#/${k}`, class: `nav-item-link${k === ruta ? ' act' : ''}${habilitada(k) ? '' : ' off'}`, title: habilitada(k) ? RUTAS[k].t : 'Primero crea tu perfil', 'aria-current': k === ruta ? 'page' : null },
           h('span', { class: 'nav-icon' }, icono(ICONO_RUTA[k] || 'info')), h('span', { class: 'nav-label' }, RUTAS[k].t)))))]));
