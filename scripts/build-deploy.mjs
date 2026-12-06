@@ -40,7 +40,8 @@ let problemas = 0;
     const p = join(dir, n);
     if (statSync(p).isDirectory()) { revisar(p); continue; }
     const kb = statSync(p).size / 1024;
-    if (kb > 1000) { console.error(`✗ ${p} pesa ${kb.toFixed(0)} KB (InfinityFree limita archivos a 1 MB)`); problemas++; }
+    // El APK solo se sirve desde Vercel; InfinityFree (1 MB por archivo) debería omitir descargas/.
+    if (kb > 1000 && !/descargas[\\/]ledger\.apk$/.test(p)) { console.error(`✗ ${p} pesa ${kb.toFixed(0)} KB (InfinityFree limita archivos a 1 MB)`); problemas++; }
     if (/\.(js|json|html)$/.test(n)) {
       const t = readFileSync(p, 'utf8');
       const jwt = (t.match(/eyJ[\w-]+\.[\w-]+\./g) || []).some((x) => /service_role/.test(Buffer.from(x.split('.')[1], 'base64').toString()));
