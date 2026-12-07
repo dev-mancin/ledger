@@ -1,7 +1,7 @@
 {
-  "version": "1.7",
-  "codigo": 8,
+  "version": "1.8",
+  "codigo": 9,
   "android_minimo": 29,
-  "bytes": 1165468,
-  "sha256": "b889cd0b918d91d235aeec34f9236bed0ab0052ca83b98eea533c79d4d942a15"
+  "bytes": 1165568,
+  "sha256": "5aaa46e51e24334150f859211ec339dcd5d17d3bf9b4675c6b43e29cfa88e81a"
 }
