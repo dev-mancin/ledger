@@ -27,36 +27,83 @@ const AYUDA = {
 
 const COL_MES = 'Mes (AAAA-MM)';
 const mesesDe = (ej) => Array.from({ length: 12 }, (_, i) => `${ej}-${String(i + 1).padStart(2, '0')}`);
+const letra = (i) => { let s = ''; for (let n = i + 1; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + ((n - 1) % 26)) + s; return s; };
+const vacias = (n, e) => Array.from({ length: n }, () => ({ v: null, e }));
 
+// Hoja "Registros": banner, nota, tabla de Excel (filtros, bandas, validación de números y fila de totales).
 function hojaRegistros(cols, NOMBRE, filasDatos, ejercicio) {
+  const nc = 1 + cols.length; const n = Math.max(filasDatos.length, 1); const fCab = 2; const ini = fCab + 1; const fin = fCab + n; // fin = última fila de datos (0-based)
   const cab = [{ v: COL_MES, e: ESTILO.encabezado }, ...cols.map((c) => ({ v: NOMBRE[c], e: ESTILO.encabezado }))];
-  const datos = filasDatos.map((f) => [{ v: f.periodo, e: ESTILO.mes }, ...cols.map((c) => ({ v: f[c] == null ? null : Number(f[c]), e: ESTILO.dinero }))]);
-  return { nombre: 'Registros', anchos: [16, ...cols.map(() => 19)], altos: [54], congelar: 1, filas: [cab, ...datos], _ej: ejercicio };
+  const datos = (filasDatos.length ? filasDatos : [{ periodo: '' }]).map((f) => [{ v: f.periodo, e: ESTILO.mes }, ...cols.map((c) => ({ v: f[c] == null ? null : Number(f[c]), e: ESTILO.dinero }))]);
+  const suma = (j) => datos.reduce((t, fila) => t + (Number(fila[j].v) || 0), 0);
+  const total = [{ v: 'Total', e: ESTILO.totalTexto }, ...cols.map((_, k) => ({ f: `SUBTOTAL(109,${letra(k + 1)}${ini + 1}:${letra(k + 1)}${fin + 1})`, v: suma(k + 1), e: ESTILO.totalDinero }))];
+  const filas = [
+    [{ v: `Registros mensuales ${ejercicio}`, e: ESTILO.titulo }, ...vacias(nc - 1, ESTILO.titulo)],
+    [{ v: 'Una fila por mes, solo números (sin S/). Los meses sin movimiento se dejan vacíos. Al elegir una celda verás qué escribir en esa columna.', e: ESTILO.nota }, ...vacias(nc - 1, ESTILO.nota)],
+    cab, ...datos, total,
+  ];
+  return {
+    nombre: 'Registros', anchos: [17, ...cols.map(() => 20)], altos: [36, 32, 56], congelar: fCab + 1, color: 'FF3B66D6', horizontal: true,
+    mezclas: [`A1:${letra(nc - 1)}1`, `A2:${letra(nc - 1)}2`], filas,
+    tabla: { nombre: 'tblRegistros', fila: fCab, desde: 0, hasta: nc - 1, ultima: fin, totales: true, sumar: [false, ...cols.map(() => true)] },
+    validaciones: cols.map((c, k) => ({ ref: `${letra(k + 1)}${ini + 1}:${letra(k + 1)}${fin + 1}`, titulo: NOMBRE[c], aviso: AYUDA[c] ? AYUDA[c][0] : '' })),
+  };
 }
 
-/** Plantilla .xlsx: una hoja "Registros" con los 12 meses y solo las columnas que aplican, y una hoja "Instrucciones". */
+/** Plantilla .xlsx: hoja "Registros" (tabla con los 12 meses y solo las columnas que aplican) y hoja "Instrucciones". */
 export function crearPlantillaXlsx({ cols, NOMBRE, ejercicio }) {
   const hoja = hojaRegistros(cols, NOMBRE, mesesDe(ejercicio).map((periodo) => ({ periodo })), ejercicio);
-  const t = (v, e = ESTILO.parrafo) => ({ v, e });
+  const t = (v, e = ESTILO.paso) => ({ v, e });
   const pasos = [
-    [t('Cómo usar esta plantilla', ESTILO.titulo)], [],
-    [t('1. Ve a la hoja «Registros». Hay una fila por mes del ejercicio ' + ejercicio + '.')],
-    [t('2. Escribe solo números, sin el símbolo S/ ni espacios. Ejemplo: 12500.50. Los montos van sin IGV, salvo las columnas de IGV.')],
-    [t('3. Si un mes no tuvo movimiento, deja la fila vacía: Ledger la ignora y no borra lo que ya tengas guardado.')],
-    [t('4. No cambies los títulos de la fila 1 ni el orden de las columnas. La primera columna es el mes en formato AAAA-MM (2026-05).')],
-    [t('5. Guarda el archivo y súbelo en Ledger → Registros → «Importar desde archivo». Si ya existe un mes, se reemplaza.')],
-    [t('Ledger nunca te pide tu Clave SOL. Los totales los sacas de tus reportes SIRE o de tu sistema de facturación.', ESTILO.nota)], [],
-    [t('Qué va en cada columna', ESTILO.titulo)],
-    [t('Columna', ESTILO.encabezado), t('Qué escribir', ESTILO.encabezado), t('Ejemplo', ESTILO.encabezado)],
-    [t(COL_MES, ESTILO.texto), t('Año y mes del registro, con guion. Ya viene escrito en la plantilla.', ESTILO.texto), t('2026-05', ESTILO.texto)],
-    ...cols.map((c) => [t(NOMBRE[c], ESTILO.texto), t(AYUDA[c][0], ESTILO.texto), { v: AYUDA[c][1], e: ESTILO.dinero }]),
+    'Ve a la hoja «Registros»: hay una fila por mes del ejercicio ' + ejercicio + '.',
+    'Escribe solo números, sin el símbolo S/ ni espacios (ejemplo: 12500.50). Los montos van sin IGV, salvo las columnas de IGV.',
+    'Si un mes no tuvo movimiento, deja la fila vacía: Ledger la ignora y no borra lo que ya tengas guardado.',
+    'No cambies los títulos de la fila de encabezado ni el orden de las columnas. La primera columna es el mes en formato AAAA-MM (2026-05).',
+    'La fila «Total» se calcula sola; Ledger no la importa.',
+    'Guarda el archivo y súbelo en Ledger → Registros → «Importar desde archivo». Si un mes ya existe, se reemplaza.',
   ];
-  return crearXlsx([hoja, { nombre: 'Instrucciones', anchos: [38, 78, 16], sinCuadricula: true, filas: pasos }]);
+  const nCol = 3; const filas = []; const altos = []; const mezclas = [];
+  const fila = (celdas, alto) => { filas.push(celdas); altos.push(alto || 0); return filas.length; };
+  const ancho = (e, v) => [{ v, e }, ...vacias(nCol - 1, e)];
+  let r = fila(ancho(ESTILO.titulo, 'Cómo usar esta plantilla'), 36); mezclas.push(`A${r}:C${r}`);
+  r = fila(ancho(ESTILO.nota, 'Ledger nunca te pide tu Clave SOL. Los totales los sacas de tus reportes SIRE o de tu sistema de facturación.'), 30); mezclas.push(`A${r}:C${r}`);
+  pasos.forEach((p, i) => { r = fila(ancho(ESTILO.paso, `${i + 1}.  ${p}`), 36); mezclas.push(`A${r}:C${r}`); });
+  fila([]);
+  r = fila(ancho(ESTILO.banner, 'Qué va en cada columna'), 28); mezclas.push(`A${r}:C${r}`);
+  const fCab = filas.length;
+  fila([t('Columna', ESTILO.encabezado), t('Qué escribir', ESTILO.encabezado), t('Ejemplo', ESTILO.encabezado)], 26);
+  fila([t(COL_MES, ESTILO.texto), t('Año y mes del registro, con guion. Ya viene escrito en la plantilla.', ESTILO.texto), t('2026-05', ESTILO.mes)], 32);
+  cols.forEach((c) => fila([t(NOMBRE[c], ESTILO.texto), t(AYUDA[c][0], ESTILO.texto), { v: AYUDA[c][1], e: ESTILO.dinero }], 32));
+  return crearXlsx([hoja, {
+    nombre: 'Instrucciones', anchos: [38, 78, 16], altos, sinCuadricula: true, color: 'FF1E3A8A', mezclas, filas,
+    tabla: { nombre: 'tblColumnas', fila: fCab, desde: 0, hasta: 2, ultima: filas.length - 1 },
+  }], { titulo: `Plantilla de registros ${ejercicio} · Ledger` });
 }
 
 /** Exporta los registros guardados con el mismo formato de la plantilla (se puede volver a importar). */
 export function exportarRegistrosXlsx({ cols, NOMBRE, registros, ejercicio }) {
-  return crearXlsx([hojaRegistros(cols, NOMBRE, registros, ejercicio)]);
+  return crearXlsx([hojaRegistros(cols, NOMBRE, registros, ejercicio)], { titulo: `Registros ${ejercicio} · Ledger` });
+}
+
+/** Informe mensual en Excel: tabla «Concepto / Valor» con formato, más las advertencias del mes. */
+export function exportarInformeXlsx({ titulo, subtitulo, filas, advertencias = [] }) {
+  const n = Math.max(filas.length, 1);
+  const hoja = [
+    [{ v: titulo, e: ESTILO.titulo }, { v: null, e: ESTILO.titulo }],
+    [{ v: subtitulo, e: ESTILO.nota }, { v: null, e: ESTILO.nota }],
+    [{ v: 'Concepto', e: ESTILO.encabezado }, { v: 'Valor', e: ESTILO.encabezado }],
+    ...(filas.length ? filas : [['', '']]).map(([k, v]) => [{ v: String(k), e: ESTILO.texto }, typeof v === 'number' ? { v, e: ESTILO.dinero } : { v: v == null ? '' : String(v), e: ESTILO.texto }]),
+  ];
+  const mezclas = ['A1:B1', 'A2:B2']; const altos = [36, 28, 30];
+  if (advertencias.length) {
+    hoja.push([]); advertencias.forEach((a) => { hoja.push([{ v: a, e: ESTILO.nota }, { v: null, e: ESTILO.nota }]); mezclas.push(`A${hoja.length}:B${hoja.length}`); altos[hoja.length - 1] = 30; });
+  }
+  hoja.push([]); hoja.push([{ v: 'Estimación referencial generada por Ledger. Verifica con tu contador y en SUNAT antes de declarar.', e: ESTILO.nota }, { v: null, e: ESTILO.nota }]);
+  mezclas.push(`A${hoja.length}:B${hoja.length}`); altos[hoja.length - 1] = 30;
+  return crearXlsx([{
+    nombre: 'Informe', anchos: [46, 24], altos, congelar: 3, color: 'FF3B66D6', mezclas, filas: hoja,
+    tabla: { nombre: 'tblInforme', fila: 2, desde: 0, hasta: 1, ultima: 2 + n },
+  }], { titulo: `${titulo} · Ledger` });
 }
 
 /** Lee texto CSV (comas o punto y coma, con comillas) y devuelve una matriz de textos. */
@@ -116,6 +163,7 @@ export function filasDesdeMatriz(matriz, cols, NOMBRE, maxFilas = 600) {
     const nFila = encIdx + i + 2;
     const celdas = claves.map((k, j) => [k, f[j]]).filter(([k]) => k);
     const mesCel = celdas.find(([k]) => k === 'periodo');
+    if (mesCel && ['total', 'totales'].includes(norm(mesCel[1]))) return; // fila de totales de la plantilla
     const hayDatos = celdas.some(([k, v]) => k !== 'periodo' && !vacio(v));
     if (!hayDatos) return; // fila en blanco o mes sin movimiento: se ignora
     if (!mesCel || vacio(mesCel[1])) throw new Error(`Fila ${nFila}: falta el mes.`);

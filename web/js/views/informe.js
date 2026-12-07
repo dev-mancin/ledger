@@ -1,5 +1,6 @@
 import { h, campo, soles, toast, nombrePeriodo, MESES } from '../ui.js';
 import { resumenMensual, aCSV, resumenCompras } from '../engine/index.js';
+import { exportarInformeXlsx, descargar, TIPO_XLSX } from '../engine/plantilla.js';
 import { cargarAnalisis, cargarGestion } from './comun.js';
 import { graficoBarras, graficoComposicion } from './graficos.js';
 
@@ -33,9 +34,10 @@ export async function vistaInforme(ctx) {
     const a = h('a', { href: URL.createObjectURL(new Blob([aCSV(doc.filas)], { type: 'text/csv;charset=utf-8' })), download: `ledger-resumen-${sel}.csv` });
     a.click(); URL.revokeObjectURL(a.href);
   };
+  const xlsx = () => descargar(exportarInformeXlsx({ titulo: p.nombre + ' · ' + nombrePeriodo(sel), subtitulo: 'Resumen mensual referencial', filas: doc.filas, advertencias: doc.advertencias || [] }), 'ledger-resumen-' + sel + '.xlsx', TIPO_XLSX);
   const rc = compras.filter((c) => c.periodo.slice(0, 7) === sel).length ? resumenCompras(compras.filter((c) => c.periodo.slice(0, 7) === sel), ctx.reglas) : null;
   return h('div', null, h('h1', null, 'Informe mensual'),
-    h('div', { class: 'fila sinimp' }, campo('Mes', selector), h('button', { onclick: () => window.print() }, 'Imprimir o guardar PDF'), h('button', { class: 'sec', onclick: csv }, 'Descargar Excel (CSV)')),
+    h('div', { class: 'fila sinimp' }, campo('Mes', selector), h('button', { onclick: () => window.print() }, 'Imprimir o guardar PDF'), h('button', { class: 'sec', onclick: xlsx }, 'Descargar Excel'), h('button', { class: 'sec', onclick: csv }, 'CSV')),
     h('div', { class: 'card' }, h('h2', null, `${p.nombre} · ${nombrePeriodo(sel)}`),
       h('div', { class: 'tablaw' }, h('table', null, h('tbody', null, doc.filas.map(([k, v]) => h('tr', null, h('th', { scope: 'row' }, k), h('td', { class: 'n' }, typeof v === 'number' ? soles(v) : String(v ?? ''))))))),
       doc.advertencias.map((a) => h('p', { class: 'mut nota' }, a)),

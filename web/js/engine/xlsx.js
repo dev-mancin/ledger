@@ -81,73 +81,140 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const letraCol = (i) => { let s = ''; for (let n = i + 1; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + ((n - 1) % 26)) + s; return s; };
 
 // Estilos disponibles para las celdas (índice en cellXfs).
-export const ESTILO = { normal: 0, encabezado: 1, dinero: 2, texto: 3, mes: 4, nota: 5, titulo: 6, parrafo: 7 };
+export const ESTILO = { normal: 0, encabezado: 1, dinero: 2, texto: 3, mes: 4, nota: 5, titulo: 6, parrafo: 7, totalDinero: 8, totalTexto: 9, banner: 10, paso: 11 };
 
+const BORDE = '<color rgb="FFC7D3EA"/>';
 const ESTILOS_XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
   + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-  + '<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts>'
-  + '<fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'
-  + '<font><i/><sz val="10"/><color rgb="FF6A717C"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts>'
-  + '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
-  + '<fill><patternFill patternType="solid"><fgColor rgb="FF0A6B55"/><bgColor indexed="64"/></patternFill></fill>'
-  + '<fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F3"/><bgColor indexed="64"/></patternFill></fill></fills>'
-  + '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>'
-  + '<border><left style="thin"><color rgb="FFD4D5D1"/></left><right style="thin"><color rgb="FFD4D5D1"/></right><top style="thin"><color rgb="FFD4D5D1"/></top><bottom style="thin"><color rgb="FFD4D5D1"/></bottom><diagonal/></border></borders>'
+  + '<numFmts count="1"><numFmt numFmtId="164" formatCode="&quot;S/ &quot;#,##0.00"/></numFmts>'
+  + '<fonts count="6">'
+  + '<font><sz val="11"/><color rgb="FF1F2937"/><name val="Calibri"/></font>'
+  + '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'
+  + '<font><i/><sz val="10"/><color rgb="FF5B6B86"/><name val="Calibri"/></font>'
+  + '<font><b/><sz val="18"/><color rgb="FF1E3A8A"/><name val="Calibri"/></font>'
+  + '<font><b/><sz val="11"/><color rgb="FF1E3A8A"/><name val="Calibri"/></font>'
+  + '<font><b/><sz val="12"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>'
+  + '<fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
+  + '<fill><patternFill patternType="solid"><fgColor rgb="FF1E3A8A"/><bgColor indexed="64"/></patternFill></fill>'
+  + '<fill><patternFill patternType="solid"><fgColor rgb="FFE4ECFA"/><bgColor indexed="64"/></patternFill></fill>'
+  + '<fill><patternFill patternType="solid"><fgColor rgb="FFD3E0F8"/><bgColor indexed="64"/></patternFill></fill>'
+  + '<fill><patternFill patternType="solid"><fgColor rgb="FF3B66D6"/><bgColor indexed="64"/></patternFill></fill>'
+  + '<fill><patternFill patternType="solid"><fgColor rgb="FFF3F7FE"/><bgColor indexed="64"/></patternFill></fill></fills>'
+  + '<borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border>'
+  + `<border><left style="thin">${BORDE}</left><right style="thin">${BORDE}</right><top style="thin">${BORDE}</top><bottom style="thin">${BORDE}</bottom><diagonal/></border>`
+  + `<border><left style="thin">${BORDE}</left><right style="thin">${BORDE}</right><top style="medium"><color rgb="FF1E3A8A"/></top><bottom style="thin">${BORDE}</bottom><diagonal/></border></borders>`
   + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-  + '<cellXfs count="8">'
+  + '<cellXfs count="12">'
   + '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
   + '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
   + '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
   + '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>'
-  + '<xf numFmtId="49" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
-  + '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>'
-  + '<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+  + '<xf numFmtId="49" fontId="4" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+  + '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>'
+  + '<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>'
   + '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>'
-  + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  + '<xf numFmtId="164" fontId="4" fillId="4" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
+  + '<xf numFmtId="0" fontId="4" fillId="4" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+  + '<xf numFmtId="0" fontId="5" fillId="5" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf>'
+  + '<xf numFmtId="0" fontId="0" fillId="6" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1" indent="1"/></xf>'
+  + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
+  + '<tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleLight16"/></styleSheet>';
 
-/** celda: valor suelto o { v, e } con v = texto | número | null y e = índice de ESTILO. */
+/** celda: valor suelto o { v, e, f } con v = texto | número | null, e = índice de ESTILO y f = fórmula opcional (v es su valor guardado). */
 function celdaXml(ref, c) {
   const o = c !== null && typeof c === 'object' ? c : { v: c };
   const s = o.e ? ` s="${o.e}"` : '';
+  if (o.f) return `<c r="${ref}"${s}><f>${esc(o.f)}</f><v>${Number.isFinite(o.v) ? o.v : 0}</v></c>`;
   if (o.v === null || o.v === undefined || o.v === '') return `<c r="${ref}"${s}/>`;
   if (typeof o.v === 'number' && Number.isFinite(o.v)) return `<c r="${ref}"${s}><v>${o.v}</v></c>`;
   return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${esc(o.v)}</t></is></c>`;
 }
 
-function hojaXml(h) {
+const refCelda = (f, c) => letraCol(c) + (f + 1);
+const textoCelda = (c) => (c !== null && typeof c === 'object' ? c.v : c);
+
+function tablaDe(h) {
+  const t = h.tabla; if (!t) return null;
+  const cab = h.filas[t.fila].slice(t.desde, t.hasta + 1).map((c) => String(textoCelda(c)));
+  const fin = t.ultima + (t.totales ? 1 : 0);
+  return { ...t, cab, ref: `${refCelda(t.fila, t.desde)}:${refCelda(fin, t.hasta)}`, refFiltro: `${refCelda(t.fila, t.desde)}:${refCelda(t.ultima, t.hasta)}` };
+}
+
+function tablaXml(t, id) {
+  const cols = t.cab.map((n, i) => {
+    const extra = t.totales ? (i === 0 ? ' totalsRowLabel="Total"' : (t.sumar && t.sumar[i] ? ' totalsRowFunction="sum"' : '')) : '';
+    return `<tableColumn id="${i + 1}" name="${esc(n)}"${extra}/>`;
+  }).join('');
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + `<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="${id}" name="${t.nombre}" displayName="${t.nombre}" ref="${t.ref}"${t.totales ? ' totalsRowCount="1"' : ''}>`
+    + `<autoFilter ref="${t.refFiltro}"/><tableColumns count="${t.cab.length}">${cols}</tableColumns>`
+    + '<tableStyleInfo name="TableStyleMedium2" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>';
+}
+
+function hojaXml(h, tieneTabla) {
+  const nsR = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
   const cols = (h.anchos || []).map((a, i) => `<col min="${i + 1}" max="${i + 1}" width="${a}" customWidth="1"/>`).join('');
-  const panel = h.congelar ? `<pane ySplit="${h.congelar}" topLeftCell="A${h.congelar + 1}" activePane="bottomLeft" state="frozen"/>` : '';
+  const panel = h.congelar ? `<pane ySplit="${h.congelar}" topLeftCell="A${h.congelar + 1}" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="B${h.congelar + 1}" sqref="B${h.congelar + 1}"/>` : '';
   const filas = h.filas.map((f, i) => {
     const alto = h.altos && h.altos[i] ? ` ht="${h.altos[i]}" customHeight="1"` : '';
     return `<row r="${i + 1}"${alto}>${f.map((c, j) => celdaXml(letraCol(j) + (i + 1), c)).join('')}</row>`;
   }).join('');
-  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-    + `<sheetViews><sheetView workbookViewId="0"${h.sinCuadricula ? ' showGridLines="0"' : ''}>${panel}</sheetView></sheetViews>`
-    + `<sheetFormatPr defaultRowHeight="15"/>${cols ? `<cols>${cols}</cols>` : ''}<sheetData>${filas}</sheetData></worksheet>`;
+  const mezclas = h.mezclas && h.mezclas.length ? `<mergeCells count="${h.mezclas.length}">${h.mezclas.map((m) => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '';
+  const vals = h.validaciones && h.validaciones.length ? `<dataValidations count="${h.validaciones.length}">${h.validaciones.map((v) => {
+    const msg = v.aviso ? ` showInputMessage="1" promptTitle="${esc(String(v.titulo || '').slice(0, 32))}" prompt="${esc(String(v.aviso).slice(0, 255))}"` : '';
+    return `<dataValidation type="decimal" operator="greaterThanOrEqual" allowBlank="1"${msg} showErrorMessage="1" errorTitle="Solo números" error="${esc(v.error || 'Escribe un número positivo, sin el símbolo S/. Ejemplo: 1250.50')}" sqref="${v.ref}"><formula1>0</formula1></dataValidation>`;
+  }).join('')}</dataValidations>` : '';
+  const pestana = `<sheetPr>${h.color ? `<tabColor rgb="${h.color}"/>` : ''}<pageSetUpPr fitToPage="1"/></sheetPr>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${nsR}">${pestana}`
+    + `<sheetViews><sheetView workbookViewId="0"${h.sinCuadricula ? ' showGridLines="0"' : ''}${h.activa ? ' tabSelected="1"' : ''}>${panel}</sheetView></sheetViews>`
+    + `<sheetFormatPr defaultRowHeight="18"/>${cols ? `<cols>${cols}</cols>` : ''}<sheetData>${filas}</sheetData>${mezclas}${vals}`
+    + '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>'
+    + `<pageSetup paperSize="9" orientation="${h.horizontal ? 'landscape' : 'portrait'}" fitToHeight="0"/>`
+    + (tieneTabla ? '<tableParts count="1"><tablePart r:id="rId1"/></tableParts>' : '') + '</worksheet>';
 }
 
-/** hojas: [{ nombre, anchos?, altos?, congelar?, sinCuadricula?, filas: [[celda...]...] }] -> Uint8Array (.xlsx). */
-export function crearXlsx(hojas) {
+/** hojas: [{ nombre, anchos?, altos?, congelar?, sinCuadricula?, color?, horizontal?, mezclas?, validaciones?, tabla?, filas }] -> Uint8Array (.xlsx).
+ *  tabla: { nombre, fila, desde, hasta, ultima, totales?, sumar? } convierte el rango en una tabla real de Excel (filtros, bandas y fila de totales). */
+export function crearXlsx(hojas, { titulo = 'Ledger', autor = 'Ledger' } = {}) {
   const ns = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
   const nsR = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const tablas = hojas.map((h) => tablaDe(h)); let nTabla = 0;
+  const idsTabla = tablas.map((t) => (t ? ++nTabla : 0));
+  const ahora = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
   const tipos = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
     + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
     + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
     + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
-    + hojas.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '</Types>';
+    + '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>'
+    + '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>'
+    + hojas.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')
+    + idsTabla.filter(Boolean).map((n) => `<Override PartName="/xl/tables/table${n}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml"/>`).join('') + '</Types>';
   const raiz = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-    + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
-  const libro = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${ns}" xmlns:r="${nsR}"><sheets>`
+    + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+    + '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>'
+    + '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>';
+  const core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
+    + `<dc:title>${esc(titulo)}</dc:title><dc:creator>${esc(autor)}</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${ahora}</dcterms:created></cp:coreProperties>`;
+  const app = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Ledger</Application></Properties>';
+  const libro = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${ns}" xmlns:r="${nsR}"><bookViews><workbookView activeTab="0"/></bookViews><sheets>`
     + hojas.map((h, i) => `<sheet name="${esc(h.nombre.slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') + '</sheets></workbook>';
   const relLibro = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
     + hojas.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')
     + `<Relationship Id="rId${hojas.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
-  return crearZip([
+  const partes = [
     { nombre: '[Content_Types].xml', datos: tipos }, { nombre: '_rels/.rels', datos: raiz },
+    { nombre: 'docProps/core.xml', datos: core }, { nombre: 'docProps/app.xml', datos: app },
     { nombre: 'xl/workbook.xml', datos: libro }, { nombre: 'xl/_rels/workbook.xml.rels', datos: relLibro },
     { nombre: 'xl/styles.xml', datos: ESTILOS_XML },
-    ...hojas.map((h, i) => ({ nombre: `xl/worksheets/sheet${i + 1}.xml`, datos: hojaXml(h) })),
-  ]);
+  ];
+  hojas.forEach((h, i) => {
+    partes.push({ nombre: `xl/worksheets/sheet${i + 1}.xml`, datos: hojaXml({ ...h, activa: i === 0 }, !!tablas[i]) });
+    if (tablas[i]) {
+      partes.push({ nombre: `xl/worksheets/_rels/sheet${i + 1}.xml.rels`, datos: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/table" Target="../tables/table${idsTabla[i]}.xml"/></Relationships>` });
+      partes.push({ nombre: `xl/tables/table${idsTabla[i]}.xml`, datos: tablaXml(tablas[i], idsTabla[i]) });
+    }
+  });
+  return crearZip(partes);
 }
 
 // ---------- Lectura ----------

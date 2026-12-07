@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { crearZip, leerZip, crc32, crearXlsx, leerXlsx, ESTILO } from '../web/js/engine/xlsx.js';
-import { crearPlantillaXlsx, exportarRegistrosXlsx, matrizDesdeCSV, filasDesdeMatriz } from '../web/js/engine/plantilla.js';
+import { crearPlantillaXlsx, exportarRegistrosXlsx, exportarInformeXlsx, matrizDesdeCSV, filasDesdeMatriz } from '../web/js/engine/plantilla.js';
 
 const COLS = ['ingresos', 'compras', 'igv_ventas', 'igv_compras', 'gastos'];
 const NOMBRE = { ingresos: 'Ventas netas (sin IGV)', compras: 'Compras netas (sin IGV)', igv_ventas: 'IGV de ventas', igv_compras: 'IGV de compras', gastos: 'Gastos deducibles' };
@@ -26,9 +26,11 @@ test('xlsx: ida y vuelta conserva textos y números', async () => {
 test('plantilla: 12 meses y solo columnas pedidas; se puede releer', async () => {
   const h = await leerXlsx(crearPlantillaXlsx({ cols: COLS, NOMBRE, ejercicio: 2026 }));
   assert.deepEqual(h.map((x) => x.nombre), ['Registros', 'Instrucciones']);
-  assert.equal(h[0].filas.length, 13);
-  assert.equal(h[0].filas[0].length, 1 + COLS.length);
-  assert.equal(h[0].filas[1][0], '2026-01');
+  assert.equal(h[0].filas.length, 16); // banner, nota, encabezado, 12 meses y totales
+  assert.equal(h[0].filas[2].length, 1 + COLS.length);
+  assert.equal(h[0].filas[2][0], 'Mes (AAAA-MM)');
+  assert.equal(h[0].filas[3][0], '2026-01');
+  assert.equal(h[0].filas[15][0], 'Total');
   assert.throws(() => filasDesdeMatriz(h[0].filas, COLS, NOMBRE), /datos/i);
 });
 
@@ -58,3 +60,33 @@ test('CSV con nombres técnicos antiguos y mes duplicado', () => {
   assert.throws(() => filasDesdeMatriz(matrizDesdeCSV('periodo,ingresos\n2026-01,1\n2026-01,2'), COLS, NOMBRE), /repet|dupl/i);
 });
 
+
+test('plantilla: es una tabla de Excel con totales y validaciones, y la hoja se lee sin tropezar con el banner ni los totales', async () => {
+  const bytes = crearPlantillaXlsx({ cols: COLS, NOMBRE, ejercicio: 2026 });
+  const zip = await leerZip(bytes);
+  const tabla = new TextDecoder().decode(zip.get('xl/tables/table1.xml'));
+  assert.match(tabla, /displayName="tblRegistros"/);
+  assert.match(tabla, /totalsRowCount="1"/);
+  const hoja = new TextDecoder().decode(zip.get('xl/worksheets/sheet1.xml'));
+  assert.match(hoja, /<dataValidations count="5"/);
+  assert.ok(hoja.includes('<tablePart r:id="rId1"/>'));
+  const h = await leerXlsx(bytes);
+  assert.throws(() => filasDesdeMatriz(h[0].filas, COLS, NOMBRE), /datos/i); // sin datos: solo avisa, no falla por el banner ni por «Total»
+});
+
+test('exportar con datos: totales calculados, y reimportar ignora la fila Total', async () => {
+  const registros = [{ periodo: '2026-01', ingresos: 100, compras: 40, igv_ventas: 18, igv_compras: 7.2, gastos: 5 }, { periodo: '2026-02', ingresos: 50, compras: 10, igv_ventas: 9, igv_compras: 1.8, gastos: 0 }];
+  const h = await leerXlsx(exportarRegistrosXlsx({ cols: COLS, NOMBRE, registros, ejercicio: 2026 }));
+  const total = h[0].filas[h[0].filas.length - 1];
+  assert.equal(total[0], 'Total'); assert.equal(total[1], 150); assert.equal(total[2], 50);
+  const f = filasDesdeMatriz(h[0].filas, COLS, NOMBRE);
+  assert.deepEqual(f.map((x) => x.periodo), ['2026-01', '2026-02']);
+});
+
+test('informe en Excel: tabla Concepto/Valor con números reales', async () => {
+  const h = await leerXlsx(exportarInformeXlsx({ titulo: 'Bodega · Mayo 2026', subtitulo: 'Resumen', filas: [['Ventas', 1000], ['Régimen', 'RMT']], advertencias: ['Aviso de prueba'] }));
+  assert.equal(h[0].nombre, 'Informe');
+  assert.equal(h[0].filas[2][0], 'Concepto');
+  assert.equal(h[0].filas[3][1], 1000);
+  assert.equal(h[0].filas[4][1], 'RMT');
+});
