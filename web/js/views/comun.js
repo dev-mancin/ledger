@@ -26,5 +26,33 @@ export async function cargarGestion(ctx, hoy = new Date()) {
   const ruc = ctx.actual.ruc;
   const vencs = ruc && /^[0-9]{11}$/.test(ruc) ? await vencimientosOficiales(ctx, ruc, ctx.actual.buen_contribuyente, hoy) : [];
   const avisos = avisosVencimiento(vencs, obligaciones, aISO(hoy));
+  programarAvisosNativos(ctx, vencs, obligaciones, hoy);
   return { obligaciones, vencs, avisos };
+}
+
+/** En la app de Android: entrega al teléfono los avisos de vencimiento (5 días, 2 días y el mismo día, a las 9:00) para que salgan como notificaciones. */
+const DIAS_AVISO = [5, 2, 0];
+let ultimoEnvio = '';
+export function programarAvisosNativos(ctx, vencs, obligaciones, hoy = new Date()) {
+  try {
+    if (!window.LedgerNativo || !window.LedgerNativo.programarAvisos || !ctx.actual) return;
+    if (localStorage.getItem('ledger:demo') === ctx.actual.id) return; // la demo no genera avisos reales
+    const lista = [];
+    for (const v of vencs) {
+      const o = obligaciones[v.periodo] || {};
+      if (o.declaracion === 'presentada' || o.declaracion === 'sin_movimiento') continue;
+      const [y, m, d] = v.vence.split('-').map(Number);
+      for (const dias of DIAS_AVISO) {
+        const t = new Date(y, m - 1, d - dias, 9, 0, 0).getTime();
+        if (t <= hoy.getTime()) continue;
+        const titulo = dias === 0 ? 'Vence HOY tu declaración' : 'Faltan ' + dias + ' días para declarar';
+        lista.push({ id: 'v' + v.periodo + '-' + dias, t, titulo, texto: 'Declaración de ' + v.periodo + (ctx.actual.nombre ? ' · ' + ctx.actual.nombre : '') + '. Vence el ' + v.vence.split('-').reverse().join('/') + '. Declara y paga a tiempo para evitar intereses.' });
+      }
+    }
+    lista.sort((a, b) => a.t - b.t);
+    const json = JSON.stringify(lista.slice(0, 60));
+    if (json === ultimoEnvio) return;
+    ultimoEnvio = json;
+    window.LedgerNativo.programarAvisos(json);
+  } catch (e) { /* los avisos nunca deben romper la pantalla */ }
 }

@@ -69,7 +69,7 @@
 - **Demo guiada por una mascota** de 11 pasos: un personaje blanco de ojos que siguen el cursor y delineado azul te enseña cada pantalla con viñetas, con un negocio ficticio, antes de usar tus datos (en la web y en la app).
 - **Reglas por año** (2020 a hoy): al elegir un ejercicio, todo se calcula con las reglas de ese año; el administrador edita cada año por separado y crea el año nuevo sin redesplegar.
 - **Anuncios** del administrador, visibles como avisos dentro de la app y en el acceso.
-- **App para Android** (versión 2.1) descargable desde la web, con el mismo diseño y detalles de desenfoque y vidrio muy puntuales.
+- **App para Android** (versión 2.2) descargable desde la web, con **avisos de vencimiento como notificaciones** (5 días, 2 días y el mismo día, a las 9:00, incluso con la app cerrada; sin servidores externos), con el mismo diseño y detalles de desenfoque y vidrio muy puntuales.
 - **Diseño**: minimalista con acento azul marino en toda la web, modo claro (con más color y sombras suaves) y oscuro, barra de navegación con vidrio, menú lateral fijable, tarjetas del panel de igual altura por fila y etiquetas separadas del texto, iconos SVG, desenfoque y vidrio solo en detalles pequeños, y animaciones suaves que respetan `prefers-reduced-motion`.
 - **Panel de administración** (`#/admin`): panel editable con widgets y gráficos (arrastrar, ocultar, restablecer), usuarios, reglas y cronogramas por año, anuncios y bitácora (ver más abajo).
 
@@ -178,7 +178,7 @@ Esta información es **solo del repositorio**; la web no la muestra.
 
 ## App para Android
 
-Proyecto de Android Studio en `android/` (paquete `pe.ledger.app`, Android 10+). Lleva **toda la web dentro de la app** (archivos empaquetados, mismo diseño y mismas pantallas) y añade lo nativo: pantalla de carga con desenfoque, barras del sistema que siguen el tema claro/oscuro, guardado de Excel/CSV/calendarios en «Descargas», selector de archivos para importar y botón atrás. Las cuentas y datos siguen en Supabase; el modo local funciona sin conexión.
+Proyecto de Android Studio en `android/` (paquete `pe.ledger.app`, Android 10+). Lleva **toda la web dentro de la app** (archivos empaquetados, mismo diseño y mismas pantallas) y añade lo nativo: pantalla de carga con desenfoque, barras del sistema que siguen el tema claro/oscuro, notificaciones locales de vencimiento (piden permiso la primera vez y se reprograman al reiniciar el teléfono), guardado de Excel/CSV/calendarios en «Descargas», selector de archivos para importar y botón atrás. Las cuentas y datos siguen en Supabase; el modo local funciona sin conexión.
 
 - **Compilar y publicar el APK:** `npm run apk` empaqueta la web, compila con Gradle (usa el JDK de Android Studio) y deja `web/descargas/ledger.apk` y `version.json` (versión, tamaño y SHA-256). La web ofrece la descarga en la pantalla de acceso («Descargar la app»).
 - **Firma:** el APK se firma con `android/keystore/ledger.jks`, descrito en `android/keystore.properties`. Ambos están **fuera de Git**: guárdalos en un lugar seguro; sin ellos no se pueden publicar actualizaciones que se instalen sobre la versión anterior.

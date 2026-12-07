@@ -271,6 +271,18 @@ public class MainActivity extends AppCompatActivity {
             });
         }
 
+        /** La web entrega la lista de avisos [{id, t, titulo, texto}]; se piden los permisos si faltan y se programan. */
+        @JavascriptInterface
+        public void programarAvisos(String json) {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[] { android.Manifest.permission.POST_NOTIFICATIONS }, 7);
+                }
+                Avisos.crearCanal(MainActivity.this);
+                Avisos.programar(MainActivity.this, json);
+            });
+        }
+
         @JavascriptInterface
         public void guardar(String nombre, String tipo, String base64) {
             String limpio = nombre == null ? "ledger" : nombre.replaceAll("[\\\\/:*?\"<>|]", "_");
@@ -293,5 +305,5 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /** Versión mostrada al sitio (se ve en el agente de usuario). */
-    static final class BuildVersion { static final String NOMBRE = "1.3"; private BuildVersion() { } }
+    static final class BuildVersion { static final String NOMBRE = "2.2"; private BuildVersion() { } }
 }
