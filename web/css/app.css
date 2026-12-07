@@ -785,3 +785,11 @@ html:root:not([data-z]) :is(button,.btn).sec{background:transparent;color:var(--
 html:root:not([data-z]) .pestanas{background:var(--card);border:1px solid var(--bd);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 html:root:not([data-z]) .pestana svg{color:inherit}
 html:root:not([data-z]) .pestana.activa{background:var(--pri2);color:var(--pri);box-shadow:none}
+
+/* ---- Aire entre elementos: tarjetas de una fila a igual altura y etiquetas separadas ---- */
+html .dash-grid{align-items:stretch;gap:18px}
+.dash-grid>.widget{height:100%}
+.etq{vertical-align:middle}
+:is(td,th,p,li,h2,h3,b,span,div):not(.etq)>.etq:not(:first-child){margin-left:10px}
+.etq+.etq{margin-left:8px}
+td>.etq,li>.etq{margin-block:2px}
