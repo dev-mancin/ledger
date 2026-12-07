@@ -603,3 +603,67 @@ dialog.dialogo .acciones a.btn{display:inline-flex;align-items:center;justify-co
   .topbar select{height:42px}
   .sidebar-nav .nav-item-link{min-height:46px}
 }
+
+/* ===== Espaciado: bloques que se tocaban (sin margen entre hermanos) ===== */
+.card.tablaw{margin:0 0 16px}
+.card>.tablaw,.card .tablaw{margin-left:0;margin-right:0}
+h1+p.mut,h1+.mut{margin-top:4px}
+.mut+.grande{margin-top:3px}
+.grande+.mut,.grande+p{margin-top:6px}
+div.mut+div.mut{margin-top:4px}
+.chart-title+.chart-note{display:block;margin-top:3px}
+.fila+p,.fila+.mut,.tablaw+p,table+p,table+.mut{margin-top:10px}
+.fila+.fila,.fila+.card,.fila+form,.tablaw+.fila,.tablaw+.card{margin-top:12px}
+div+table{margin-top:8px}
+.grid+*,.grid2+*{margin-top:14px}
+.grid+.grid,.grid2+.grid2{margin-top:16px}
+.card li,.alerta .lista-aviso li{margin:4px 0}
+.tuto{gap:14px}
+@media (max-width:640px){.tuto{bottom:max(8px,env(safe-area-inset-bottom))}}
+.app-main>footer{margin-top:28px}
+main>div>div+div:not(.card):not(.grid){margin-top:18px}
+
+/* ================================================================ MODO CLARO: más color y profundidad (azul medio de la marca) */
+:root:not([data-tema=oscuro]){
+  --bg:#eef3fc;--soft:#e4ecfa;--card2:#f6f9ff;--bd:#d6e0f3;--bd2:#bccbe8;--tx:#132038;--mut:#52617c;
+  --pri:#3b66d6;--pri2:#e2eafb;--c1:#3b66d6;--c2:#5aa6e0;--azul:#2f62c4;--azul2:#e8f0fd;
+  --glass:rgba(238,243,252,.84);--halo1:rgba(59,102,214,.15);--halo2:rgba(90,166,224,.13);--flecha:%2352617c;
+  --sombra:0 1px 2px rgba(30,58,138,.06),0 10px 24px -8px rgba(30,58,138,.14);
+  --sombra-h:0 16px 34px -10px rgba(30,58,138,.26);
+  --nav-bg:rgba(255,255,255,.88);--hover:rgba(59,102,214,.10);--shadow-pop:0 16px 44px rgba(30,58,138,.24);
+}
+:root:not([data-tema=oscuro]) ::selection{background:#cddcfb}
+:root:not([data-tema=oscuro]) h1,:root:not([data-tema=oscuro]) .topbar-title{color:#16286b}
+/* Tarjetas y widgets: sombra, filo de color arriba y elevación al pasar el cursor */
+:root:not([data-tema=oscuro]) .card,:root:not([data-tema=oscuro]) .widget{box-shadow:var(--sombra);background-image:linear-gradient(90deg,var(--pri),var(--c2));background-size:100% 3px;background-repeat:no-repeat;background-position:top;border-color:var(--bd)}
+:root:not([data-tema=oscuro]) .centro .card{background-image:none;box-shadow:var(--shadow-pop)}
+@media (hover:hover){:root:not([data-tema=oscuro]) .card:hover,:root:not([data-tema=oscuro]) .widget:hover{box-shadow:var(--sombra-h);border-color:var(--bd2)}:root:not([data-tema=oscuro]) .centro .card:hover{box-shadow:var(--shadow-pop)}}
+:root:not([data-tema=oscuro]) .widget-head h3 .ico,:root:not([data-tema=oscuro]) .card h3 .ico,:root:not([data-tema=oscuro]) .card h2 .ico{color:var(--pri)}
+/* Menú lateral: iconos azules y pestaña activa rellena */
+:root:not([data-tema=oscuro]) .sidebar{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(228,236,250,.92));border-right:1px solid var(--bd);box-shadow:6px 0 28px -14px rgba(30,58,138,.28)}
+:root:not([data-tema=oscuro]) .nav-item-link .ico{color:var(--pri)}
+:root:not([data-tema=oscuro]) .nav-item-link{color:#33466e}
+@media (hover:hover){:root:not([data-tema=oscuro]) .nav-item-link:hover{background:var(--hover);color:#16286b}}
+:root:not([data-tema=oscuro]) .nav-item-link.act{background:linear-gradient(135deg,#4d7de7,#3459c6);color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 8px 16px -6px rgba(51,88,196,.6),inset 0 1px 0 rgba(255,255,255,.28)}
+:root:not([data-tema=oscuro]) .nav-item-link.act .ico{color:#fff}
+:root:not([data-tema=oscuro]) .sidebar-user{border-top-color:var(--bd2)}
+:root:not([data-tema=oscuro]) .topbar{background:rgba(255,255,255,.82);border-bottom:1px solid var(--bd);box-shadow:0 10px 24px -18px rgba(30,58,138,.4)}
+:root:not([data-tema=oscuro]) .icon-btn{color:var(--pri)}
+/* Botones */
+:root:not([data-tema=oscuro]) :is(button,.btn):not(.sec,.pel,.icon-btn,.enlace,.ojo,.anuncio-x,.pestana){background:linear-gradient(180deg,#4d7de7,#3560cc);border-color:#2f55bd;color:#fff;box-shadow:0 4px 10px -2px rgba(53,96,204,.45),inset 0 1px 0 rgba(255,255,255,.3)}
+:root:not([data-tema=oscuro]) :is(button,.btn).sec{background:#fff;color:var(--pri);border-color:color-mix(in srgb,var(--pri) 45%,var(--bd2));box-shadow:0 1px 2px rgba(30,58,138,.08)}
+@media (hover:hover){:root:not([data-tema=oscuro]) :is(button,.btn).sec:hover:not(:disabled){background:var(--pri2);border-color:var(--pri)}}
+/* Pestañas */
+:root:not([data-tema=oscuro]) .pestanas{background:linear-gradient(180deg,#fff,#eef4ff);box-shadow:var(--sombra);border-color:var(--bd)}
+:root:not([data-tema=oscuro]) .pestana svg{color:var(--pri)}
+:root:not([data-tema=oscuro]) .pestana.activa{background:linear-gradient(135deg,#4d7de7,#3459c6);color:#fff;box-shadow:0 6px 14px -6px rgba(51,88,196,.6),inset 0 1px 0 rgba(255,255,255,.28)}
+:root:not([data-tema=oscuro]) .pestana.activa svg{color:#fff}
+/* Avisos, etiquetas y tablas */
+:root:not([data-tema=oscuro]) .alerta{background:var(--azul2);border:1px solid color-mix(in srgb,var(--pri) 22%,var(--bd));border-left:4px solid var(--pri);color:var(--tx);box-shadow:0 4px 12px -6px rgba(30,58,138,.18)}
+:root:not([data-tema=oscuro]) .etq{background:var(--pri2);color:#2a4fb3;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pri) 28%,transparent)}
+:root:not([data-tema=oscuro]) th{background:var(--soft);color:#33466e}
+:root:not([data-tema=oscuro]) tbody tr:hover td{background:var(--card2)}
+:root:not([data-tema=oscuro]) input,:root:not([data-tema=oscuro]) select,:root:not([data-tema=oscuro]) textarea{border-color:var(--bd2);box-shadow:inset 0 1px 2px rgba(30,58,138,.05)}
+:root:not([data-tema=oscuro]) input:focus,:root:not([data-tema=oscuro]) select:focus,:root:not([data-tema=oscuro]) textarea:focus{border-color:var(--pri);box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 18%,transparent)}
+:root:not([data-tema=oscuro]) .vineta{background:rgba(255,255,255,.94);border-color:var(--bd2)}
+:root:not([data-tema=oscuro]) .vineta::after{background:#fff}
