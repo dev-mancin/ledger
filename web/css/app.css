@@ -793,3 +793,17 @@ html .dash-grid{align-items:stretch;gap:18px}
 :is(td,th,p,li,h2,h3,b,span,div):not(.etq)>.etq:not(:first-child){margin-left:10px}
 .etq+.etq{margin-left:8px}
 td>.etq,li>.etq{margin-block:2px}
+
+/* ---- Modo edición del panel: botones sobrios (no celestes) ---- */
+html:root[data-tema=oscuro] .tray-chip{background:var(--card);color:var(--tx);border:1px solid var(--bd2);box-shadow:none;background-image:none}
+html:root[data-tema=oscuro] .tray-chip:hover{background:var(--soft);border-color:color-mix(in srgb,var(--pri) 55%,var(--bd2))}
+html:root[data-tema=oscuro] .size-seg{background:var(--soft);border:1px solid var(--bd)}
+html:root[data-tema=oscuro] .size-seg button{background:transparent;color:var(--mut);border:0;box-shadow:none;background-image:none}
+html:root[data-tema=oscuro] .size-seg button.on{background:var(--bd2);color:var(--tx)}
+html:root[data-tema=oscuro] .widget-edit-bar .icon-btn{background:transparent;color:var(--mut);border:0;box-shadow:none;background-image:none}
+html:root[data-tema=oscuro] .widget-edit-bar .icon-btn:hover{background:var(--soft);color:var(--tx)}
+html:root[data-tema=oscuro] .tray-chip{background:var(--card)!important;color:var(--tx)!important;border-color:var(--bd2)!important;box-shadow:none!important}
+html:root[data-tema=oscuro] .tray-chip:hover{background:var(--soft)!important}
+html:root[data-tema=oscuro] .size-seg button{background:transparent!important;color:var(--mut)!important;border:0!important;box-shadow:none!important}
+html:root[data-tema=oscuro] .size-seg button.on{background:var(--bd2)!important;color:var(--tx)!important}
+html:root[data-tema=oscuro] .widget-edit-bar .icon-btn{background:transparent!important;color:var(--mut)!important;box-shadow:none!important}
