@@ -1,7 +1,7 @@
 {
-  "version": "2.3",
-  "codigo": 14,
+  "version": "2.4",
+  "codigo": 15,
   "android_minimo": 29,
-  "bytes": 1648448,
-  "sha256": "2b1a4ef7e9dd5d4b33ba1cf4e897f9150b8b6c950444f4e3a6e1a1f0b702d8c0"
+  "bytes": 1651944,
+  "sha256": "f836c4dc59f34628b825c0cde29b7d7cd190b8934d365e3c6dd317fa4a9458a1"
 }
