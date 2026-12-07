@@ -65,14 +65,15 @@ export async function vistaPanel(ctx) {
   // ---------------------------------------------------------------- animaciones
   function aparecer(w) {
     if (!anima()) return;
-    w.animate([{ opacity: 0, transform: 'scale(0.6) rotate(-2deg)' }, { opacity: 1, transform: 'scale(1.05) rotate(0.6deg)', offset: 0.6 }, { opacity: 1, transform: 'scale(1)' }], { duration: 650, easing: 'ease-out' });
+    w.animate([{ opacity: 0, transform: 'translateY(10px) scale(0.97)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(0.32,0.72,0,1)' });
   }
   function rebotarEdicion(entrando) {
     if (!anima()) return;
-    visibles().forEach((w, i) => {
-      w.animate([{ transform: 'scale(1)' }, { transform: entrando ? 'scale(0.965)' : 'scale(1.02)', offset: 0.35 }, { transform: entrando ? 'scale(1.012)' : 'scale(0.995)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: 560, delay: i * 45, easing: 'ease-out' });
+    // Entrada suave estilo iOS: solo las barras de edición aparecen con un deslizamiento corto; las tarjetas no se mueven.
+    if (!entrando) return;
+    visibles().forEach((w) => {
       const barra = w.querySelector('.widget-edit-bar');
-      if (entrando && barra) barra.animate([{ opacity: 0, transform: 'translateY(-12px)' }, { opacity: 1, transform: 'translateY(2px)', offset: 0.7 }, { opacity: 1, transform: 'none' }], { duration: 480, delay: 80 + i * 45, easing: 'ease-out', fill: 'backwards' });
+      if (barra) barra.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(0.32,0.72,0,1)' });
     });
   }
   /** Anima el reacomodo (técnica FLIP) alrededor de un cambio del DOM. */

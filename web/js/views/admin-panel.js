@@ -132,7 +132,7 @@ export async function panelAdmin({ repo }) {
     for (const n of grid.children) {
       const p = antes.get(n); if (!p || n.classList.contains('is-dragging')) continue;
       const a = n.getBoundingClientRect(); const dx = p.left - a.left; const dy = p.top - a.top;
-      if (Math.abs(dx) > 1 || Math.abs(dy) > 1) n.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(0.3,0.7,0.2,1)' });
+      if (Math.abs(dx) > 1 || Math.abs(dy) > 1) n.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(0.32,0.72,0,1)' });
     }
   }
   function pintarBandeja() {
@@ -143,13 +143,13 @@ export async function panelAdmin({ repo }) {
   function agregar(id) {
     est.ocultos = est.ocultos.filter((x) => x !== id);
     const el = els.get(id); flip(() => grid.append(el)); sincronizar(); pintarBandeja();
-    if (movimiento()) el.animate([{ opacity: 0, transform: 'scale(0.6) rotate(-2deg)' }, { opacity: 1, transform: 'scale(1.05)', offset: 0.6 }, { opacity: 1, transform: 'scale(1)' }], { duration: 600, easing: 'ease-out' });
+    if (movimiento()) el.animate([{ opacity: 0, transform: 'translateY(10px) scale(0.97)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(0.32,0.72,0,1)' });
     el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   function quitar(el) {
     const hecho = () => { flip(() => el.remove()); est.ocultos.push(el.dataset.widget); sincronizar(); pintarBandeja(); };
     if (!movimiento()) return hecho();
-    const a = el.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.7)' }], { duration: 280, easing: 'ease-in', fill: 'forwards' });
+    const a = el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.96)' }], { duration: 240, easing: 'cubic-bezier(0.32,0.72,0,1)', fill: 'forwards' });
     a.onfinish = () => { hecho(); a.cancel(); };
   }
   function mover(el, d) {
@@ -220,7 +220,7 @@ export async function panelAdmin({ repo }) {
   pintarBandeja();
   const btnEditar = h('button', { type: 'button', class: 'sec', onclick: () => {
     const on = raiz.classList.toggle('is-editing'); btnEditar.replaceChildren(icono('edit'), on ? 'Listo' : 'Editar panel'); btnEditar.classList.toggle('sec', !on);
-    if (on && movimiento()) [...grid.children].forEach((n, i) => n.animate([{ transform: 'scale(1)' }, { transform: 'scale(0.965)', offset: 0.35 }, { transform: 'scale(1.012)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: 520, delay: i * 40, easing: 'ease-out' }));
+    // (sin rebote al entrar o salir del modo edición)
   } }, icono('edit'), 'Editar panel');
   const restablecer = h('button', { type: 'button', class: 'sec w-reset', onclick: () => { localStorage.removeItem(CLAVE); location.reload(); } }, 'Restablecer');
   raiz.append(h('div', { class: 'fila w-barra' }, btnEditar, restablecer), bandeja, grid,
