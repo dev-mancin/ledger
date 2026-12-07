@@ -18,8 +18,8 @@ android {
         applicationId = "pe.ledger.app"
         minSdk = 29
         targetSdk = 36
-        versionCode = 13
-        versionName = "2.2"
+        versionCode = 14
+        versionName = "2.3"
     }
 
     signingConfigs {
@@ -50,4 +50,10 @@ android {
 
 dependencies {
     implementation(libs.appcompat)
+    implementation(libs.firebase.messaging)
+}
+
+// Notificaciones push (Firebase): solo se activan si existe app/google-services.json (ver docs/notificaciones-push.md).
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
 }

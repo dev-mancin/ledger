@@ -127,6 +127,10 @@ public class MainActivity extends AppCompatActivity {
         boolean depurable = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         WebView.setWebContentsDebuggingEnabled(depurable);
         web.addJavascriptInterface(new Puente(), "LedgerNativo");
+        ServicioPush.suscribir(this);
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[] { android.Manifest.permission.POST_NOTIFICATIONS }, 7);
+        }
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -305,5 +309,5 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /** Versión mostrada al sitio (se ve en el agente de usuario). */
-    static final class BuildVersion { static final String NOMBRE = "2.2"; private BuildVersion() { } }
+    static final class BuildVersion { static final String NOMBRE = "2.3"; private BuildVersion() { } }
 }
