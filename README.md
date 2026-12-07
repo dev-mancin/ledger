@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/Supabase-0a0b0d?style=flat-square&logo=supabase&logoColor=7d9be8" alt="Supabase">
   <img src="https://img.shields.io/badge/PostgreSQL%20·%20RLS-0a0b0d?style=flat-square&logo=postgresql&logoColor=7d9be8" alt="PostgreSQL">
   <img src="https://img.shields.io/badge/Vercel-0a0b0d?style=flat-square&logo=vercel&logoColor=7d9be8" alt="Vercel">
-  <img src="https://img.shields.io/badge/Pruebas-135%20✔-7d9be8?style=flat-square&labelColor=0a0b0d" alt="Pruebas">
+  <img src="https://img.shields.io/badge/Pruebas-138%20✔-7d9be8?style=flat-square&labelColor=0a0b0d" alt="Pruebas">
   <img src="https://img.shields.io/badge/Proyecto-Instituto%20·%202026-7d9be8?style=flat-square&labelColor=0a0b0d" alt="Proyecto de instituto">
 </p>
 
@@ -21,7 +21,7 @@
 
 **Ledger** es una aplicación web gratuita de orientación tributaria para **MYPES y personas naturales de Perú**. Reúne en un solo lugar lo que normalmente está disperso entre hojas de cálculo y portales: sugiere el régimen que conviene (NRUS, RER, RMT o RG), calcula los pagos mensuales, vigila los límites, avisa los vencimientos y cubre las rentas de 1ª a 5ª categoría, con roles de **dueño** y **contador**. La Clave SOL **nunca** se pide ni se guarda.
 
-> Proyecto académico (nivel instituto). Es una herramienta de orientación referencial; ver [Estado de revisión](#estado-de-revisión).
+> Proyecto académico (nivel instituto), presentado como tesina de Desarrollo de Sistemas de Información y Contabilidad. Es una herramienta de orientación referencial; ver [Estado de revisión](#estado-de-revisión).
 
 ### El problema que resuelve
 
@@ -30,7 +30,7 @@
 | No saber en qué régimen conviene estar | Comparación anual de NRUS, RER, RMT y RG con recomendación |
 | Enterarse tarde de que se superó un límite | Medidores con alertas al 70 %, 90 % y 100 % del tope |
 | Olvidar vencimientos | Avisos a 5, 2 y 0 días según el último dígito del RUC |
-| Datos en hojas sueltas | Registros mensuales con plantilla e importación en Excel |
+| Datos en hojas sueltas | Registros mensuales con plantilla en Excel (tabla con formato), importación y exportación |
 | Compartir todo con el contador | Acceso por invitación, con permiso de lectura o edición y revocable |
 | No saber cuánto de la caja ya es de SUNAT | Caja real frente a impuestos reservados |
 
@@ -65,12 +65,12 @@
 - **Régimen y cálculo mensual** (3ª): elegibilidad, IGV con retenciones y percepciones, renta mensual y saldo a favor.
 - **Rentas 1ª a 5ª**: clasificación automática de cada fuente de ingreso, con confianza y revisión sugerida en los casos ambiguos.
 - **Obligaciones, caja y compras**: calendario por último dígito de RUC, caja frente a impuestos, validador de crédito fiscal e importación SIRE.
-- **Registros en Excel**: plantilla `.xlsx` legible con los 12 meses y solo las columnas de tu perfil, importación de `.xlsx` y `.csv`, y exportación.
+- **Excel con formato de tabla**: la plantilla de registros, la exportación de registros y el informe mensual se descargan como `.xlsx` con tablas reales de Excel (encabezado, filas alternadas, filtros, fila de totales con fórmulas, validación de celdas y hoja de instrucciones). La plantilla se puede volver a importar tal cual; también se aceptan `.csv`.
 - **Demo guiada por una mascota** de 11 pasos: un personaje blanco de ojos que siguen el cursor y delineado azul te enseña cada pantalla con viñetas, con un negocio ficticio, antes de usar tus datos (en la web y en la app).
 - **Reglas por año** (2020 a hoy): al elegir un ejercicio, todo se calcula con las reglas de ese año; el administrador edita cada año por separado y crea el año nuevo sin redesplegar.
 - **Anuncios** del administrador, visibles como avisos dentro de la app y en el acceso.
-- **App para Android** descargable desde la web, con el mismo diseño y detalles de desenfoque y vidrio muy puntuales.
-- **Diseño**: minimalista con acento azul marino en toda la web, modo claro y oscuro, menú lateral fijable, iconos SVG, desenfoque y vidrio solo en detalles pequeños, y animaciones suaves que respetan `prefers-reduced-motion`.
+- **App para Android** (versión 2.1) descargable desde la web, con el mismo diseño y detalles de desenfoque y vidrio muy puntuales.
+- **Diseño**: minimalista con acento azul marino en toda la web, modo claro (con más color y sombras suaves) y oscuro, barra de navegación con vidrio, menú lateral fijable, tarjetas del panel de igual altura por fila y etiquetas separadas del texto, iconos SVG, desenfoque y vidrio solo en detalles pequeños, y animaciones suaves que respetan `prefers-reduced-motion`.
 - **Panel de administración** (`#/admin`): panel editable con widgets y gráficos (arrastrar, ocultar, restablecer), usuarios, reglas y cronogramas por año, anuncios y bitácora (ver más abajo).
 
 ### Roles
@@ -103,12 +103,12 @@ Privacidad: el administrador **gestiona la plataforma, no usa el servicio**. No 
 
 Reglas de seguridad: nadie puede quitarse el rol de administrador, bloquearse ni eliminarse a sí mismo; no se elimina a un administrador sin quitarle antes el rol; el dueño siempre conserva su acceso de edición.
 
-## Excel y CSV en Registros
-En `#/registros`:
-- **Plantilla de Excel**: una hoja «Registros» con los 12 meses del ejercicio, títulos legibles (p. ej. «Ventas netas (sin IGV)») y **solo las columnas que aplican a tu perfil**, más una hoja «Instrucciones» con el significado y un ejemplo de cada columna.
-- **Importar** acepta `.xlsx` y `.csv` (con `,` o `;`). Reconoce los títulos legibles y los nombres técnicos antiguos; el mes puede ser `2026-03`, `03/2026` o una fecha de Excel. Ignora meses vacíos, avisa la fila exacta si hay un error y reemplaza los meses que ya existían. Máx. 2 MB y 600 filas.
-- **Exportar a Excel / CSV** de los meses registrados.
-- El `.xlsx` se genera y se lee en el navegador con código propio (`web/js/engine/xlsx.js`), sin librerías externas.
+## Excel y CSV
+En `#/registros` e `#/informe`:
+- **Plantilla de Excel**: hoja «Registros» con banner y nota, los 12 meses del ejercicio como **tabla de Excel** (encabezado azul, filas alternadas, filtros, fila «Total» con `SUBTOTAL`), títulos legibles (p. ej. «Ventas netas (sin IGV)») y **solo las columnas que aplican a tu perfil**. Cada celda de monto avisa qué escribir y solo admite números ≥ 0. La hoja «Instrucciones» trae los pasos y una tabla de qué va en cada columna, con ejemplo.
+- **Importar** acepta `.xlsx` y `.csv` (con `,` o `;`). Detecta la fila de encabezados aunque haya títulos encima, reconoce los títulos legibles y los nombres técnicos antiguos e ignora la fila «Total»; el mes puede ser `2026-03`, `03/2026` o una fecha de Excel. Ignora meses vacíos, avisa la fila exacta si hay un error y reemplaza los meses que ya existían. Máx. 2 MB y 600 filas.
+- **Exportar** los meses registrados a Excel (mismo formato de tabla) o CSV, y **descargar el informe mensual** en Excel o CSV.
+- Los `.xlsx` se generan y leen en el navegador con código propio (`web/js/engine/xlsx.js`: tablas, estilos, validaciones, paneles inmovilizados y propiedades del documento), sin librerías externas.
 
 ## Clasificación automática de rentas
 El usuario declara **fuentes de ingreso** (por qué le pagan, qué documento se emite, monto y 1-2 preguntas si hay ambigüedad). `web/js/engine/clasificar.js` deduce la categoría 1ª-5ª, su base legal y su confianza; los casos ambiguos (4ª/3ª/5ª, habitualidad) se marcan para revisión de un contador.
@@ -123,7 +123,7 @@ El usuario declara **fuentes de ingreso** (por qué le pagan, qué documento se 
 ## Desarrollo
 ```powershell
 npm install
-npm test            # motor, clasificador, Excel/CSV y aislamiento RLS (135 pruebas)
+npm test            # motor, clasificador, Excel/CSV y aislamiento RLS (138 pruebas)
 npm run serve       # http://localhost:5173
 npm run build       # genera dist/ y revisa que no haya claves secretas
 ```
