@@ -764,3 +764,16 @@ html:root .fab-tema{background:var(--card);background-image:none;color:var(--tx)
 @media (hover:hover){html:root .fab-tema:hover:not(:disabled){background:var(--soft);filter:none}}
 html:root:has(.centro) .centro .fab-tema{background:var(--card);background-image:none;color:var(--tx);border:1px solid var(--bd);box-shadow:none}
 @media (hover:hover){html:root:has(.centro) .centro .fab-tema:hover:not(:disabled){background:var(--soft)}}
+
+/* ================================================================ Botón de tema: como estaba */
+html:root:not([data-x1]):not([data-x2]) button.fab-tema{background:var(--card);background-image:none;color:var(--tx);border:1px solid var(--bd);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (hover:hover){html:root:not([data-x1]):not([data-x2]) button.fab-tema:hover:not(:disabled){background:var(--soft);filter:none}}
+
+/* ================================================================ Tarjetas de todas las pestañas: solo un blur azulado muy tenue */
+html:root:not([data-tema=oscuro]) :is(.card,.widget){background-color:rgba(240,246,255,.6);background-image:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(59,102,214,.14);box-shadow:0 6px 18px -12px rgba(30,58,138,.2)}
+html:root[data-tema=oscuro] :is(.card,.widget){background-color:rgba(28,38,62,.45);background-image:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(125,155,232,.14);box-shadow:0 8px 22px -14px rgba(0,0,0,.6)}
+@media (hover:hover){
+  html:root:not([data-tema=oscuro]) :is(.card,.widget):hover{border-color:rgba(59,102,214,.24);box-shadow:0 8px 22px -12px rgba(30,58,138,.26)}
+  html:root[data-tema=oscuro] :is(.card,.widget):hover{border-color:rgba(125,155,232,.22);box-shadow:0 10px 26px -14px rgba(0,0,0,.65)}}
+.admin-kpis .kpi::after{display:none}
+.admin-kpis .kpi b{background:none;-webkit-text-fill-color:currentColor}
