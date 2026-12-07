@@ -1,7 +1,7 @@
 {
-  "version": "1.5",
-  "codigo": 6,
+  "version": "1.6",
+  "codigo": 7,
   "android_minimo": 29,
-  "bytes": 1164864,
-  "sha256": "233bd42e0f56af7feae73da574d70163c52d4e9cde723cbffffbefdd8d4f1ce5"
+  "bytes": 1165268,
+  "sha256": "e8ecd6ff87b1652c8194ef7601491b72d748c26c23dcb0fefa29ab98f7c8ef77"
 }

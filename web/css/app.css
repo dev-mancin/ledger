@@ -742,3 +742,25 @@ body::before{will-change:transform;animation:lg-deriva-a 26s ease-in-out infinit
 @media (prefers-reduced-motion:reduce){body::before,.centro::before,.centro::after,.admin-kpis .kpi::after{animation:none!important}}
 @media (prefers-reduced-transparency:reduce){:root .card,:root .widget,:root .centro .card,:root .sidebar,:root .topbar,:root .pestanas{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}:root:not([data-tema=oscuro]) .card,:root:not([data-tema=oscuro]) .widget,:root:not([data-tema=oscuro]) .centro .card{background-color:#fff}:root[data-tema=oscuro] .card,:root[data-tema=oscuro] .widget,:root[data-tema=oscuro] .centro .card{background-color:var(--card)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root:not([data-tema=oscuro]) .card,:root:not([data-tema=oscuro]) .widget,:root:not([data-tema=oscuro]) .centro .card{background-color:#fff}:root[data-tema=oscuro] .card,:root[data-tema=oscuro] .widget,:root[data-tema=oscuro] .centro .card{background-color:var(--card)}}
+
+/* ================================================================ LOGIN / SALIDA: vuelve al aspecto anterior (sin liquid glass ni paleta nueva) */
+:root:not([data-tema=oscuro]):has(.centro){--bg:#f8f8f7;--card:#fff;--card2:#fafaf9;--soft:#f1f1ef;--field:#fff;--tx:#14171c;--mut:#6a717c;--bd:#e7e7e4;--bd2:#d4d5d1;--pri:#1e3a8a;--pri2:#e8edf8;--c1:#1e3a8a;--c2:#5aa6e0;--azul:#1d4f91;--azul2:#edf3fb;--halo1:rgba(30,58,138,.06);--halo2:rgba(29,79,145,.04);--flecha:%236a717c}
+:root[data-tema=oscuro]:has(.centro){--halo1:rgba(125,155,232,.06);--halo2:rgba(125,184,255,.035)}
+:root:has(.centro) body::before{animation:none;will-change:auto}
+:root:has(.centro) .centro::before{animation:none;will-change:auto}
+:root:has(.centro) .centro::after{display:none}
+html:root:has(.centro) .centro .card{background-color:color-mix(in srgb,var(--card) 86%,transparent);background-image:none;border:1px solid var(--bd);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+html:root:has(.centro) .centro .card:hover{border-color:var(--bd2);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+html:root:has(.centro) .centro input{background:var(--field);border-color:var(--bd2);box-shadow:none}
+html:root:has(.centro) .centro input:focus{border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 16%,transparent)}
+html:root:has(.centro) .centro :is(button,.btn):not(.sec,.pel,.icon-btn,.enlace,.ojo,.anuncio-x,.pestana,.fab-tema){background:var(--pri);background-image:none;border-color:var(--pri);color:var(--on-pri);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 2px rgba(0,0,0,.12)}
+html:root:has(.centro) .centro :is(button,.btn).sec{background:transparent;color:var(--tx);border-color:var(--bd2);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root:has(.centro) .centro .alerta{background:color-mix(in srgb,var(--azul) 5%,var(--card));border:1px solid color-mix(in srgb,var(--azul) 16%,var(--bd));box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root:has(.centro) .centro h1{color:inherit}
+html:root:has(.centro) .centro .icon-btn{color:var(--tx);background:transparent;box-shadow:none}
+/* Botón de salir (menú lateral): sin color de acento nuevo */
+html:root .sidebar-user .icon-btn{color:var(--tx);box-shadow:none}
+html:root .fab-tema{background:var(--card);background-image:none;color:var(--tx);border:1px solid var(--bd);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (hover:hover){html:root .fab-tema:hover:not(:disabled){background:var(--soft);filter:none}}
+html:root:has(.centro) .centro .fab-tema{background:var(--card);background-image:none;color:var(--tx);border:1px solid var(--bd);box-shadow:none}
+@media (hover:hover){html:root:has(.centro) .centro .fab-tema:hover:not(:disabled){background:var(--soft)}}
