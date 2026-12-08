@@ -4,7 +4,7 @@
     panel:      { d: 'd-panel-clr', m: 'm-panel-osc', t: 'El panel junta lo importante: impuesto del último mes, ingresos del año, caja disponible real y próximo vencimiento. Cada tarjeta se puede ocultar o reordenar.', altD: 'Panel en el navegador', altM: 'Panel en el teléfono' },
     resumen:    { d: 'd-resumen-osc', m: 'm-resumen-clr', t: 'El resumen mensual muestra ventas, compras, IGV y renta, con el régimen sugerido y cuánto conviene reservar.', altD: 'Resumen en el navegador', altM: 'Resumen en el teléfono' },
     calendario: { d: 'd-calendario-osc', m: 'm-calendario-osc', t: 'Obligaciones: el cronograma de SUNAT según tu RUC. Marcas cada declaración y pago, y la app avisa de lo vencido o por vencer.', altD: 'Obligaciones en el navegador', altM: 'Obligaciones en el teléfono' },
-    registros:  { d: 'd-registros-osc', m: 'm-registros-osc', t: 'Registros: ingresa o importa tus meses con la plantilla de Excel y exporta cuando lo necesites.', altD: 'Registros en el navegador', altM: 'Registros en el teléfono' },
+    registros:  { d: 'd-registros-osc', m: 'm-registros-osc', t: 'Registros: todos tus meses en una tabla, con ventas, compras, IGV y detracciones. Los agregas a mano o los importas con la plantilla de Excel, y exportas cuando quieras.', altD: 'Registros en el navegador', altM: 'Registros en el teléfono' },
     acceso:     { d: 'd-panel-clr', m: 'm-acceso', t: 'Entra con tu cuenta, o prueba la demo guiada sin registrarte. También puedes usar el modo local, que guarda tus datos solo en tu dispositivo.', altD: 'Pantalla de acceso', altM: 'Pantalla de acceso en el teléfono' }
   };
   // Acceso solo tiene captura de teléfono.
