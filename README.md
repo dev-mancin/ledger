@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://ledger-ten-sigma.vercel.app"><img src="https://img.shields.io/badge/DEMO-ledger--ten--sigma.vercel.app-7d9be8?style=for-the-badge&labelColor=0a0b0d" alt="Demo"></a>
+  <a href="https://ledger-ten-sigma.vercel.app/presentacion"><img src="https://img.shields.io/badge/PRESENTACI%C3%93N-Android%20%C2%B7%20iPhone-0a0b0d?style=for-the-badge&labelColor=0a0b0d&color=4fc3d9" alt="Presentación"></a>
 </p>
 
 <p align="center">
@@ -23,6 +24,41 @@
 **Ledger** es una aplicación web gratuita de orientación tributaria para **MYPES y personas naturales de Perú**. Reúne en un solo lugar lo que normalmente está disperso entre hojas de cálculo y portales: sugiere el régimen que conviene (NRUS, RER, RMT o RG), calcula los pagos mensuales, vigila los límites, avisa los vencimientos y cubre las rentas de 1ª a 5ª categoría, con roles de **dueño** y **contador**. La Clave SOL **nunca** se pide ni se guarda.
 
 > Proyecto académico (nivel instituto), presentado como tesina de Desarrollo de Sistemas de Información y Contabilidad. Es una herramienta de orientación referencial; ver [Estado de revisión](#estado-de-revisión).
+
+> ### ⚠️ Proyecto en prueba
+> Ledger está en **fase de prueba**. Es un proyecto académico: las reglas tributarias aún no tienen la aprobación final de un contador colegiado y los textos legales están en revisión. **No lo uses para decidir ni presentar tus declaraciones reales**; verifica siempre en SUNAT o con un contador. Si lo pruebas, **usa datos ficticios**. Puede cambiar o reiniciarse sin aviso.
+
+## Qué hace Ledger
+
+Ledger responde cuatro preguntas del día a día de un negocio pequeño:
+
+1. **¿En qué régimen me conviene estar?** Compara NRUS, RER, RMT y Régimen General con tus ingresos anuales y recomienda uno.
+2. **¿Cuánto pago este mes?** Con tus ventas y compras estima el IGV y la renta del mes y del año, y muestra la **caja real**: lo que tienes menos lo que ya le debes a SUNAT.
+3. **¿Cuándo vence cada declaración?** Calendario según el último dígito de tu RUC, con avisos a 5, 2 y 0 días. En la app de Android llegan como **notificaciones del teléfono**, incluso con la app cerrada.
+4. **¿Me acerco a un límite?** Medidores con alertas al 70 %, 90 % y 100 % del tope de cada régimen.
+
+Además: importación y exportación de **Excel/CSV** con plantilla, clasificación automática de rentas (1ª a 5ª categoría), compras con validador, compartir con tu **contador** por invitación (lectura o edición, revocable) y un panel de **administración** para publicar reglas, cronogramas y anuncios. **Nunca pide la Clave SOL.**
+
+## Cómo probarlo
+
+Hay tres formas, de la más rápida a la más completa. No necesitas instalar nada ni tener cuenta de Supabase.
+
+| Opción | Qué haces | Qué obtienes |
+|---|---|---|
+| **1. Demo guiada** | Abre [ledger-ten-sigma.vercel.app](https://ledger-ten-sigma.vercel.app) y pulsa **«Ver demo guiada»** | Recorrido con un negocio ficticio («Bodega Ejemplo»). No crea cuenta y no envía nada: los datos quedan solo en tu navegador |
+| **2. Modo local** | En la misma pantalla, **«Empezar con mis datos (modo local)»** | Usas la app con tus datos de prueba guardados solo en tu dispositivo. No se pueden compartir con un contador |
+| **3. Cuenta** | **Crear cuenta** con tu correo, confirma el mensaje que llega y **activa la verificación en dos pasos** | Datos guardados en la nube, invitar a un contador, avisos y todas las funciones. Necesitas una app de autenticación (Google Authenticator, Authy, etc.) |
+
+**Primeros pasos recomendados:** crea tu perfil (tipo de contribuyente, RUC ficticio, régimen) → registra uno o dos meses en **Registros** (o descarga la plantilla de Excel, llénala e impórtala) → mira el **Panel**, el **Resumen** y **Obligaciones**.
+
+**En el teléfono**
+- **Android:** descarga el APK desde la pantalla de acceso («Descargar la app») o desde la [página de presentación](https://ledger-ten-sigma.vercel.app/presentacion). Android pedirá permitir la instalación desde esa fuente.
+- **iPhone:** abre la web en Safari → **Compartir** → **Añadir a pantalla de inicio**.
+
+**Si algo falla o tienes una idea**, abre un *issue* en este repositorio. Para vulnerabilidades, lee [`SECURITY.md`](SECURITY.md) y **no** las publiques como issue.
+
+### Para quien quiera correr su propia copia
+Ledger es software libre (AGPL-3.0). Para tener tu propia instancia, sin tocar la nuestra: clona el repositorio, crea tu proyecto en Supabase, aplica `supabase/migrations/`, reemplaza en `web/js/config.js` (ver `config.example.js`) la URL y la clave *publishable* por las de **tu** proyecto, y sigue [Desarrollo](#desarrollo) y [Publicar](#publicar). Las cuentas de esta instancia de prueba y las de la tuya son independientes.
 
 ### El problema que resuelve
 
@@ -135,6 +171,10 @@ Migraciones en `supabase/migrations/`: `0001` esquema, RLS y MFA; `0002` semilla
 Ajustes de Auth: confirmación de correo, registros anónimos desactivados, contraseña ≥ 12 con mayúsculas/minúsculas/dígitos, TOTP habilitado.
 
 ## Seguridad
+- **Política de la base de datos: todo cerrado por defecto.** Se retiran todos los permisos a `anon` y `authenticated` y solo se otorgan los necesarios; cada tabla tiene RLS. Un visitante sin sesión solo puede leer los anuncios activos (comprobado contra el proyecto real: el resto responde «permission denied»). Las funciones `SECURITY DEFINER` fijan `search_path = ''`.
+- La función del servidor que envía notificaciones rechaza toda llamada sin el secreto del webhook.
+- Los secretos (cuenta de servicio de Firebase, secreto del webhook, clave de firma de Android, `google-services.json`) **no están en el repositorio**.
+- Para reportar una vulnerabilidad: [`SECURITY.md`](SECURITY.md).
 - Aislamiento por contribuyente con RLS en todas las tablas; verificación en dos pasos (TOTP) exigida en la base.
 - **No existe ningún campo para la Clave SOL.** SUNAT es solo lectura/importación por archivo.
 - Invitaciones a contadores: código de un solo uso, con vencimiento, revocables.
@@ -164,7 +204,8 @@ Esta información es **solo del repositorio**; la web no la muestra.
 - **Textos legales** (`#/legal`: privacidad, términos y Ley 29733): **en revisión legal**.
 - Mientras tanto la web mantiene el aviso de «orientación referencial, no reemplaza a un contador».
 
-## Antes de publicar al público
+## Pendientes antes de un lanzamiento definitivo
+El repositorio es público y la web está **en prueba**; esto es lo que falta para dejar de llamarla así:
 - [x] *Site URL* y *Redirect URLs* de Supabase apuntan a la URL de Vercel; registro e ingreso comprobados.
 - [ ] Probar el resto de flujos con cuenta real (TOTP, recuperar contraseña, invitar contador, eliminar cuenta, panel de administración).
 - [ ] Correo propio (SMTP): el de prueba de Supabase tiene un límite muy bajo de envíos.
