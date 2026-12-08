@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledger · Orientación tributaria para MYPES y personas naturales del Perú</title>
+  <meta name="description" content="Ledger te dice qué régimen te conviene, cuánto pagas cada mes y cuándo vence cada declaración. Gratis, en la web y en Android; en iPhone como acceso directo.">
+  <meta name="theme-color" content="#0a0b0d">
+  <meta property="og:title" content="Ledger · Orientación tributaria para el Perú">
+  <meta property="og:description" content="Régimen sugerido, pagos mensuales y vencimientos con alertas. Web, Android e iPhone.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+  <link rel="apple-touch-icon" href="/img/icono-180.png">
+  <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/presentacion/presentacion.css">
+  <script src="/presentacion/presentacion.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Ir al contenido</a>
+
+  <header class="barra">
+    <a class="marca" href="#inicio" aria-label="Ledger">
+      <svg viewBox="0 0 124 148" aria-hidden="true"><path fill="currentColor" d="M6 0H38V112H118Q124 112 124 118V142Q124 148 118 148H6Q0 148 0 142V6Q0 0 6 0Z"/><path fill="#0a0b0d" d="M42 0H48V98H116V90H124V104H42Z"/></svg>
+      <span>Ledger</span>
+    </a>
+    <nav aria-label="Secciones">
+      <a href="#que-es">Qué es</a>
+      <a href="#pantallas">Pantallas</a>
+      <a href="#funciones">Funciones</a>
+      <a href="#instalar">Instalar</a>
+      <a href="#abierto">Código abierto</a>
+    </nav>
+    <a class="boton chico" href="/">Abrir Ledger</a>
+  </header>
+
+  <main id="contenido">
+    <!-- Portada -->
+    <section class="portada" id="inicio">
+      <div class="portada-texto">
+        <p class="etiqueta">Orientación tributaria · Perú</p>
+        <h1>Tus impuestos, claros<br>y a tiempo.</h1>
+        <p class="lead">Ledger te sugiere el régimen que te conviene, calcula cuánto pagas cada mes y te avisa antes de cada vencimiento. Hecho para MYPES y personas naturales, sin pagar nada.</p>
+        <div class="acciones">
+          <a class="boton" href="/">Abrir Ledger en el navegador</a>
+          <a class="boton sec" href="#instalar">Instalar en mi teléfono</a>
+        </div>
+        <ul class="datos">
+          <li><strong>Gratis</strong> y sin publicidad</li>
+          <li><strong>Android</strong> · iPhone · Web</li>
+          <li>Prueba una <strong>demo</strong> sin cuenta</li>
+        </ul>
+      </div>
+      <div class="portada-visual" aria-hidden="true">
+        <figure class="movil grande"><img src="/presentacion/capturas/m-panel-osc.jpg" width="390" height="844" alt=""></figure>
+        <figure class="movil atras"><img src="/presentacion/capturas/m-resumen-osc.jpg" width="390" height="844" alt=""></figure>
+      </div>
+    </section>
+
+    <!-- Qué es -->
+    <section class="seccion" id="que-es">
+      <h2>Qué es Ledger</h2>
+      <p class="sub">Una herramienta de orientación: te ayuda a entender y ordenar, no reemplaza a un contador colegiado.</p>
+      <div class="ventanas tres">
+        <article class="ventana">
+          <div class="ventana-barra"><i></i><i></i><i></i><span>1 · Registra</span></div>
+          <div class="ventana-cuerpo">
+            <h3>Anota tus meses</h3>
+            <p>Ingresa ventas, compras y retenciones, o importa tu plantilla de Excel. Ledger valida cada dato y guarda todo por contribuyente.</p>
+          </div>
+        </article>
+        <article class="ventana">
+          <div class="ventana-barra"><i></i><i></i><i></i><span>2 · Calcula</span></div>
+          <div class="ventana-cuerpo">
+            <h3>Entiende cuánto pagas</h3>
+            <p>Compara regímenes, estima el impuesto del mes y del año y muestra tu caja real después de reservar lo que debes.</p>
+          </div>
+        </article>
+        <article class="ventana">
+          <div class="ventana-barra"><i></i><i></i><i></i><span>3 · Cumple</span></div>
+          <div class="ventana-cuerpo">
+            <h3>No se te pasa nada</h3>
+            <p>El calendario sigue el cronograma de SUNAT según tu RUC y la app te avisa cuando un pago se acerca.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Pantallas -->
+    <section class="seccion" id="pantallas">
+      <h2>Así se ve</h2>
+      <p class="sub">Elige una pantalla. Todas tienen modo claro y oscuro.</p>
+      <div class="visor" data-visor>
+        <div class="visor-pestanas" role="tablist" aria-label="Pantallas de Ledger">
+          <button role="tab" type="button" aria-selected="true" data-p="panel">Panel</button>
+          <button role="tab" type="button" aria-selected="false" data-p="resumen">Resumen</button>
+          <button role="tab" type="button" aria-selected="false" data-p="calendario">Obligaciones</button>
+          <button role="tab" type="button" aria-selected="false" data-p="registros">Registros</button>
+          <button role="tab" type="button" aria-selected="false" data-p="acceso">Acceso</button>
+        </div>
+        <div class="visor-escena">
+          <figure class="navegador" data-vista="escritorio">
+            <div class="ventana-barra"><i></i><i></i><i></i><span>ledger-ten-sigma.vercel.app</span></div>
+            <img data-img-escritorio src="/presentacion/capturas/d-panel-clr.jpg" width="1360" height="820" alt="Panel de Ledger en el navegador, con impuesto del mes, ingresos del año y próximo vencimiento">
+          </figure>
+          <figure class="movil" data-vista="movil">
+            <img data-img-movil src="/presentacion/capturas/m-panel-osc.jpg" width="390" height="844" alt="Panel de Ledger en el teléfono">
+          </figure>
+        </div>
+        <p class="visor-texto" data-visor-texto></p>
+      </div>
+    </section>
+
+    <!-- Funciones -->
+    <section class="seccion" id="funciones">
+      <h2>Lo que incluye</h2>
+      <p class="sub">Todo lo que necesitas para llevar tus obligaciones al día.</p>
+      <div class="rejilla">
+        <article class="tarjeta"><h3>Régimen sugerido</h3><p>Compara RUS, Régimen Especial y MYPE Tributario con tus propios números y reglas del año vigente.</p></article>
+        <article class="tarjeta"><h3>Pagos mensuales</h3><p>IGV, renta y totales por mes, con gráfico de ventas y compras del ejercicio.</p></article>
+        <article class="tarjeta"><h3>Vencimientos con alertas</h3><p>Calendario según el último dígito del RUC. En Android recibes avisos en el teléfono aunque la app esté cerrada.</p></article>
+        <article class="tarjeta"><h3>Excel con formato</h3><p>Descarga la plantilla, rellénala e impórtala. Exporta registros e informes como tablas de Excel.</p></article>
+        <article class="tarjeta"><h3>Compartir con tu contador</h3><p>Invita a tu contador con permisos: ve lo necesario y nada más.</p></article>
+        <article class="tarjeta"><h3>Seguridad</h3><p>Datos aislados por contribuyente, verificación en dos pasos y sin pedirte jamás la Clave SOL.</p></article>
+        <article class="tarjeta"><h3>Claro y oscuro</h3><p>Diseño sobrio con vidrio, pensado para leerse bien en la oficina o de noche.</p></article>
+        <article class="tarjeta"><h3>Demo guiada</h3><p>Recorre la app con un negocio ficticio, sin crear cuenta y sin enviar datos.</p></article>
+      </div>
+    </section>
+
+    <!-- Instalar -->
+    <section class="seccion" id="instalar">
+      <h2>Llévalo en tu teléfono</h2>
+      <p class="sub">Elige tu dispositivo. Si prefieres, úsalo directo en el navegador, sin instalar nada.</p>
+      <div class="instalar" data-instalar>
+        <div class="so" role="tablist" aria-label="Sistema del teléfono">
+          <button role="tab" type="button" aria-selected="true" data-so="android">Android</button>
+          <button role="tab" type="button" aria-selected="false" data-so="iphone">iPhone</button>
+        </div>
+
+        <div class="ventana panel-so" data-panel-so="android">
+          <div class="ventana-barra"><i></i><i></i><i></i><span>Android · App</span></div>
+          <div class="ventana-cuerpo dos">
+            <div>
+              <h3>Descarga la app para Android</h3>
+              <p class="mut" data-apk-info>Archivo APK · Android 10 o superior</p>
+              <a class="boton" href="/descargas/ledger.apk" download>Descargar Ledger (APK)</a>
+              <ol class="pasos">
+                <li>Pulsa <strong>Descargar</strong> y abre el archivo desde las notificaciones o «Descargas».</li>
+                <li>Si Android lo pide, permite <strong>instalar apps de esta fuente</strong> (solo la primera vez).</li>
+                <li>Toca <strong>Instalar</strong> y abre Ledger. Acepta las notificaciones para recibir avisos de vencimiento.</li>
+              </ol>
+              <p class="nota">El APK se instala fuera de Google Play. Si quieres comprobarlo, su huella SHA-256 está en <a href="/descargas/version.json">version.json</a>.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ventana panel-so" data-panel-so="iphone" hidden>
+          <div class="ventana-barra"><i></i><i></i><i></i><span>iPhone · Acceso directo</span></div>
+          <div class="ventana-cuerpo dos">
+            <div>
+              <h3>Añade Ledger a tu pantalla de inicio</h3>
+              <p class="mut">En iPhone no hace falta descargar nada: se instala como acceso directo desde Safari.</p>
+              <ol class="pasos">
+                <li>Abre <strong>ledger-ten-sigma.vercel.app</strong> en <strong>Safari</strong>.</li>
+                <li>Toca el botón <strong>Compartir</strong> <span class="ico-compartir" aria-hidden="true"></span> de la barra inferior.</li>
+                <li>Elige <strong>Añadir a pantalla de inicio</strong> y confirma con <strong>Añadir</strong>.</li>
+              </ol>
+              <a class="boton" href="/">Abrir Ledger en Safari</a>
+              <p class="nota">Se abrirá como una app, a pantalla completa. Las alertas en el teléfono por ahora son solo de Android.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Código abierto -->
+    <section class="seccion" id="abierto">
+      <h2>Código abierto y privacidad</h2>
+      <div class="ventanas dos">
+        <article class="ventana">
+          <div class="ventana-barra"><i></i><i></i><i></i><span>Licencia</span></div>
+          <div class="ventana-cuerpo">
+            <h3>Software libre AGPL-3.0</h3>
+            <p>Puedes estudiar, usar y mejorar Ledger. Si publicas una versión modificada como servicio, debes compartir su código con la misma licencia.</p>
+            <p><a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener noreferrer">Leer la licencia</a></p>
+          </div>
+        </article>
+        <article class="ventana">
+          <div class="ventana-barra"><i></i><i></i><i></i><span>Importante</span></div>
+          <div class="ventana-cuerpo">
+            <h3>Herramienta referencial</h3>
+            <p>Ledger orienta, pero no es asesoría tributaria. Verifica siempre en SUNAT o con un contador colegiado antes de declarar.</p>
+            <p><a href="/#/legal">Privacidad, términos y límites</a></p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="cierre">
+      <h2>Empieza en un minuto</h2>
+      <p>Prueba la demo sin cuenta o crea tu perfil.</p>
+      <div class="acciones centro">
+        <a class="boton" href="/">Abrir Ledger</a>
+        <a class="boton sec" href="#instalar">Instalar la app</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p>Ledger · Proyecto académico de Edoardo Mancin Rafael y María Fernanda Cáceres Placencia · Licencia AGPL-3.0</p>
+    <p><a href="/#/legal">Privacidad y términos</a></p>
+  </footer>
+</body>
+</html>
