@@ -67,7 +67,7 @@ export function vistaAcceso(ctx, entrarLocal) {
     h('div', { class: 'aviso-legal' }, 'Orientación tributaria referencial para MYPES y personas naturales (Perú). No reemplaza a un contador. Nunca te pediremos tu Clave SOL en esta pantalla.'),
     nube ? [titulo, form] : h('div', { class: 'alerta aviso' }, h('b', null, 'La nube no está configurada'), 'Solo está disponible el modo local. Completa js/config.js para activar cuentas.'),
     local, enAppAndroid() ? null : descarga,
-    h('p', { class: 'mut centrado' }, h('a', { href: '#/legal' }, 'Privacidad y términos')))];
+    h('p', { class: 'mut centrado' }, h('a', { href: '#/legal' }, 'Privacidad y términos'), ' · ', h('a', { href: '#/legal' }, 'Licencia AGPL-3.0'), ' · ', h('a', { href: 'https://github.com/dev-mancin/ledger', target: '_blank', rel: 'noopener noreferrer' }, 'Código fuente')))];
 }
 
 export async function vistaMfa(ctx) {

@@ -15,8 +15,9 @@
     "apk": "node scripts/compilar-apk.mjs"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Edoardo Mancin Rafael; María Fernanda Cáceres Placencia",
+  "repository": { "type": "git", "url": "https://github.com/dev-mancin/ledger.git" },
+  "license": "AGPL-3.0-only",
   "type": "module",
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1"

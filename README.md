@@ -12,6 +12,7 @@
   <img src="https://img.shields.io/badge/PostgreSQL%20·%20RLS-0a0b0d?style=flat-square&logo=postgresql&logoColor=7d9be8" alt="PostgreSQL">
   <img src="https://img.shields.io/badge/Vercel-0a0b0d?style=flat-square&logo=vercel&logoColor=7d9be8" alt="Vercel">
   <img src="https://img.shields.io/badge/Pruebas-138%20✔-7d9be8?style=flat-square&labelColor=0a0b0d" alt="Pruebas">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Licencia-AGPL--3.0-7d9be8?style=flat-square&labelColor=0a0b0d" alt="Licencia AGPL-3.0"></a>
   <img src="https://img.shields.io/badge/Proyecto-Instituto%20·%202026-7d9be8?style=flat-square&labelColor=0a0b0d" alt="Proyecto de instituto">
 </p>
 
@@ -69,7 +70,7 @@
 - **Demo guiada por una mascota** de 11 pasos: un personaje blanco de ojos que siguen el cursor y delineado azul te enseña cada pantalla con viñetas, con un negocio ficticio, antes de usar tus datos (en la web y en la app).
 - **Reglas por año** (2020 a hoy): al elegir un ejercicio, todo se calcula con las reglas de ese año; el administrador edita cada año por separado y crea el año nuevo sin redesplegar.
 - **Anuncios** del administrador, visibles como avisos dentro de la app y en el acceso.
-- **App para Android** (versión 2.6) descargable desde la web, con **avisos de vencimiento como notificaciones** (5 días, 2 días y el mismo día, a las 9:00, incluso con la app cerrada) y **anuncios del administrador como notificación push** con Firebase (ver `docs/notificaciones-push.md`), con el mismo diseño y detalles de desenfoque y vidrio muy puntuales.
+- **App para Android** (versión 2.7) descargable desde la web, con **avisos de vencimiento como notificaciones** (5 días, 2 días y el mismo día, a las 9:00, incluso con la app cerrada) y **anuncios del administrador como notificación push** con Firebase (ver `docs/notificaciones-push.md`), con el mismo diseño y detalles de desenfoque y vidrio muy puntuales.
 - **Diseño**: minimalista con acento azul marino en toda la web, modo claro (con más color y sombras suaves) y oscuro, barra de navegación, diálogos y avisos con vidrio líquido con refracción real (filtro SVG en `web/js/vidrio.js`, solo en Chromium y WebView de Android; en otros navegadores queda el desenfoque simple), menú lateral fijable, tarjetas del panel de igual altura por fila y etiquetas separadas del texto, iconos SVG, desenfoque y vidrio solo en detalles pequeños, y animaciones suaves que respetan `prefers-reduced-motion`.
 - **Panel de administración** (`#/admin`): panel editable con widgets y gráficos (arrastrar, ocultar, restablecer), usuarios, reglas y cronogramas por año, anuncios y bitácora (ver más abajo).
 
@@ -184,3 +185,16 @@ Proyecto de Android Studio en `android/` (paquete `pe.ledger.app`, Android 10+).
 - **Firma:** el APK se firma con `android/keystore/ledger.jks`, descrito en `android/keystore.properties`. Ambos están **fuera de Git**: guárdalos en un lugar seguro; sin ellos no se pueden publicar actualizaciones que se instalen sobre la versión anterior.
 - **Abrir en Android Studio:** abre la carpeta `android/`. Antes ejecuta `npm run apk` una vez para generar `app/src/main/assets/web/` (no se versiona).
 - **Seguridad:** la app solo carga su contenido empaquetado desde un origen https virtual, con la misma política CSP del sitio; los enlaces externos se abren en el navegador; no permite acceso a archivos locales ni tráfico sin cifrar.
+
+## Licencia
+
+Ledger es software libre bajo la **GNU Affero General Public License v3.0** (`AGPL-3.0-only`); el texto completo está en [`LICENSE`](LICENSE).
+
+Copyright © 2026 Edoardo Mancin Rafael y María Fernanda Cáceres Placencia.
+
+- Puedes usar, estudiar, modificar y compartir el código.
+- Si distribuyes una versión modificada **o la ofreces como servicio en línea** (web o app que se conecta a un servidor), debes publicar su código fuente completo bajo la misma licencia.
+- El programa se ofrece **sin garantía** y es una herramienta de orientación, no asesoría tributaria.
+- La app y la web muestran este aviso (pie de página, acceso y `#/legal`) y enlazan al código fuente.
+- Aportes de terceros: antes de aceptar código externo se pedirá una cesión de derechos, para que los autores puedan mantener el control de la licencia. Detalles en [`docs/licencia.md`](docs/licencia.md).
+- Componentes de terceros: la fuente Geist conserva su propia licencia (`web/fonts/LICENSE-Geist.txt`) y el cliente de Supabase usa su licencia permisiva.

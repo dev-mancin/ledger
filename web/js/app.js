@@ -152,7 +152,7 @@ function cascaron(titulo, contenido, ruta) {
   return [lateral, scrim, tuto, h('div', { class: 'app-main' }, barra,
     h('main', { id: 'principal' }, bannerAnuncios(ctx.anuncios), avisoLegal(), ctx.reglas.provisional ? h('div', { class: 'alerta aviso' }, h('b', null, 'Reglas provisionales'), MENSAJE_PROVISIONAL(ctx.reglas)) : null, contenido),
     h('footer', null, `Datos en: ${ctx.repo.modo === 'local' ? 'este navegador (modo local, no se comparte)' : 'la nube con aislamiento por contribuyente'}. `,
-      h('a', { href: '#/legal' }, 'Privacidad y términos')))];
+      h('a', { href: '#/legal' }, 'Privacidad y términos'), ' · ', h('a', { href: '#/legal' }, 'Licencia AGPL-3.0'), ' · ', h('a', { href: 'https://github.com/dev-mancin/ledger', target: '_blank', rel: 'noopener noreferrer' }, 'Código fuente')))];
 }
 
 // Alinea cada encabezado con su columna: números a la derecha, casillas al centro, texto a la izquierda.
