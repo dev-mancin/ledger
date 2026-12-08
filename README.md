@@ -39,6 +39,10 @@ Ledger responde cuatro preguntas del día a día de un negocio pequeño:
 
 Además: importación y exportación de **Excel/CSV** con plantilla, clasificación automática de rentas (1ª a 5ª categoría), compras con validador, compartir con tu **contador** por invitación (lectura o edición, revocable) y un panel de **administración** para publicar reglas, cronogramas y anuncios. **Nunca pide la Clave SOL.**
 
+## Conoce a Ledgi
+
+**Ledgi** es la mascota de Ledger: un gatito blanco con delineado azul cuyos ojos siguen el cursor (o el dedo). Aparece en la pantalla de acceso y te guía en la **demo** con un negocio ficticio, paso a paso, para que conozcas cada pantalla antes de usar tus datos. Está en la web y en la app de Android.
+
 ## Cómo probarlo
 
 Hay tres formas, de la más rápida a la más completa. No necesitas instalar nada ni tener cuenta de Supabase.
@@ -85,7 +89,7 @@ Ledger es software libre (AGPL-3.0). Para tener tu propia instancia, sin tocar l
     <td><b>Registros con Excel</b><br><img src="docs/capturas/registros-claro.png" alt="Registros mensuales con plantilla de Excel"></td>
   </tr>
   <tr>
-    <td><b>Demo guiada por la mascota</b><br><img src="docs/capturas/demo-mascota-oscuro.png" alt="Demo guiada con la mascota y su viñeta"></td>
+    <td><b>Demo guiada por Ledgi</b><br><img src="docs/capturas/demo-mascota-oscuro.png" alt="Demo guiada con Ledgi y su viñeta"></td>
     <td><b>Panel de administración (widgets)</b><br><img src="docs/capturas/admin-oscuro.png" alt="Panel de administración con widgets y gráficos"></td>
   </tr>
   <tr>
@@ -103,10 +107,10 @@ Ledger es software libre (AGPL-3.0). Para tener tu propia instancia, sin tocar l
 - **Rentas 1ª a 5ª**: clasificación automática de cada fuente de ingreso, con confianza y revisión sugerida en los casos ambiguos.
 - **Obligaciones, caja y compras**: calendario por último dígito de RUC, caja frente a impuestos, validador de crédito fiscal e importación SIRE.
 - **Excel con formato de tabla**: la plantilla de registros, la exportación de registros y el informe mensual se descargan como `.xlsx` con tablas reales de Excel (encabezado, filas alternadas, filtros, fila de totales con fórmulas, validación de celdas y hoja de instrucciones). La plantilla se puede volver a importar tal cual; también se aceptan `.csv`.
-- **Demo guiada por una mascota** de 11 pasos: un personaje blanco de ojos que siguen el cursor y delineado azul te enseña cada pantalla con viñetas, con un negocio ficticio, antes de usar tus datos (en la web y en la app).
+- **Demo guiada por Ledgi**, la mascota de Ledger, de 11 pasos: un gatito blanco de ojos que siguen el cursor y delineado azul te enseña cada pantalla con viñetas, con un negocio ficticio, antes de usar tus datos (en la web y en la app).
 - **Reglas por año** (2020 a hoy): al elegir un ejercicio, todo se calcula con las reglas de ese año; el administrador edita cada año por separado y crea el año nuevo sin redesplegar.
 - **Anuncios** del administrador, visibles como avisos dentro de la app y en el acceso.
-- **App para Android** (versión 2.7) descargable desde la web, con **avisos de vencimiento como notificaciones** (5 días, 2 días y el mismo día, a las 9:00, incluso con la app cerrada) y **anuncios del administrador como notificación push** con Firebase (ver `docs/notificaciones-push.md`), con el mismo diseño y detalles de desenfoque y vidrio muy puntuales.
+- **App para Android** (versión 2.8) descargable desde la web, con **avisos de vencimiento como notificaciones** (5 días, 2 días y el mismo día, a las 9:00, incluso con la app cerrada) y **anuncios del administrador como notificación push** con Firebase (ver `docs/notificaciones-push.md`), con el mismo diseño y detalles de desenfoque y vidrio muy puntuales.
 - **Diseño**: minimalista con acento azul marino en toda la web, modo claro (con más color y sombras suaves) y oscuro, barra de navegación, diálogos y avisos con vidrio líquido con refracción real (filtro SVG en `web/js/vidrio.js`, solo en Chromium y WebView de Android; en otros navegadores queda el desenfoque simple), menú lateral fijable, tarjetas del panel de igual altura por fila y etiquetas separadas del texto, iconos SVG, desenfoque y vidrio solo en detalles pequeños, y animaciones suaves que respetan `prefers-reduced-motion`.
 - **Panel de administración** (`#/admin`): panel editable con widgets y gráficos (arrastrar, ocultar, restablecer), usuarios, reglas y cronogramas por año, anuncios y bitácora (ver más abajo).
 

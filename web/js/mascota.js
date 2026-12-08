@@ -1,4 +1,4 @@
-// Mascota de Ledger: cabeza blanca de gatito con delineado azul y ojos negros que siguen al cursor (o al dedo).
+// Ledgi, la mascota de Ledger: cabeza blanca de gatito con delineado azul y ojos negros que siguen al cursor (o al dedo).
 const NS = 'http://www.w3.org/2000/svg';
 const s = (tag, attrs = {}, ...hijos) => {
   const e = document.createElementNS(NS, tag);

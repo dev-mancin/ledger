@@ -112,3 +112,10 @@ h3{font-size:1.15rem;margin-bottom:6px}
   .visor-pestanas{border-radius:18px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+.ledgi{margin:0 auto;max-width:960px}
+.ledgi-cuerpo{display:grid;grid-template-columns:1fr 1.1fr;gap:28px;align-items:center}
+.ledgi-cuerpo h2{text-align:left;margin-bottom:12px}
+.ledgi-cuerpo .boton{margin-top:18px}
+.ledgi-cuerpo img{border-radius:12px;border:1px solid var(--bd)}
+@media (max-width:900px){.ledgi-cuerpo{grid-template-columns:1fr}}
