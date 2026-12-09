@@ -2,7 +2,7 @@
 
 Ledger se publica bajo la **GNU Affero General Public License v3.0** (`AGPL-3.0-only`). Texto completo: [`LICENSE`](../LICENSE).
 
-**Titulares de los derechos:** Edoardo Mancin Rafael y María Fernanda Cáceres Placencia (2026).
+**Titulares de los derechos:** María Fernanda Cáceres Placencia y Edoardo Mancin Rafael (2026).
 
 ## Qué permite
 Usar, estudiar, modificar y compartir el código, también con fines comerciales, siempre que las versiones derivadas se publiquen bajo la misma licencia.

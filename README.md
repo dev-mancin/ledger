@@ -110,7 +110,7 @@ Ledger es software libre (AGPL-3.0). Para tener tu propia instancia, sin tocar l
 - **Demo guiada por Qiu**, la mascota de Ledger, de 11 pasos: un gatito blanco de ojos que siguen el cursor y delineado azul te enseña cada pantalla con viñetas, con un negocio ficticio, antes de usar tus datos (en la web y en la app).
 - **Reglas por año** (2020 a hoy): al elegir un ejercicio, todo se calcula con las reglas de ese año; el administrador edita cada año por separado y crea el año nuevo sin redesplegar.
 - **Anuncios** del administrador, visibles como avisos dentro de la app y en el acceso.
-- **App para Android** (versión 3.0) descargable desde la web, con **avisos de vencimiento como notificaciones** (5 días, 2 días y el mismo día, a las 9:00, incluso con la app cerrada) y **anuncios del administrador como notificación push** con Firebase (ver `docs/notificaciones-push.md`), con el mismo diseño y detalles de desenfoque y vidrio muy puntuales.
+- **App para Android** (versión 3.1) descargable desde la web, con **avisos de vencimiento como notificaciones** (5 días, 2 días y el mismo día, a las 9:00, incluso con la app cerrada) y **anuncios del administrador como notificación push** con Firebase (ver `docs/notificaciones-push.md`), con el mismo diseño y detalles de desenfoque y vidrio muy puntuales.
 - **Diseño**: minimalista con acento azul marino en toda la web, modo claro (con más color y sombras suaves) y oscuro, barra de navegación, diálogos y avisos con vidrio líquido con refracción real (filtro SVG en `web/js/vidrio.js`, solo en Chromium y WebView de Android; en otros navegadores queda el desenfoque simple), menú lateral fijable, tarjetas del panel de igual altura por fila y etiquetas separadas del texto, iconos SVG, desenfoque y vidrio solo en detalles pequeños, y animaciones suaves que respetan `prefers-reduced-motion`.
 - **Panel de administración** (`#/admin`): panel editable con widgets y gráficos (arrastrar, ocultar, restablecer), usuarios, reglas y cronogramas por año, anuncios y bitácora (ver más abajo).
 
@@ -235,7 +235,7 @@ Proyecto de Android Studio en `android/` (paquete `pe.ledger.app`, Android 10+).
 
 Ledger es software libre bajo la **GNU Affero General Public License v3.0** (`AGPL-3.0-only`); el texto completo está en [`LICENSE`](LICENSE).
 
-Copyright © 2026 Edoardo Mancin Rafael y María Fernanda Cáceres Placencia.
+Copyright © 2026 María Fernanda Cáceres Placencia y Edoardo Mancin Rafael.
 
 - Puedes usar, estudiar, modificar y compartir el código.
 - Si distribuyes una versión modificada **o la ofreces como servicio en línea** (web o app que se conecta a un servidor), debes publicar su código fuente completo bajo la misma licencia.

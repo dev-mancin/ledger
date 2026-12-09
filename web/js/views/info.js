@@ -12,7 +12,7 @@ export async function vistaLegal() {
     h('h2', null, 'Tus derechos (Ley 29733)'),
     h('p', null, 'Puedes acceder, rectificar, exportar (CSV) y eliminar tus datos desde la aplicación. Los datos se almacenan en servidores de Supabase (región de Estados Unidos), lo que constituye un flujo transfronterizo que debe informarse y consentirse.'),
     h('h2', null, 'Licencia y código fuente'),
-    h('p', null, 'Ledger es software libre bajo la licencia GNU Affero General Public License v3.0 (AGPL-3.0). Puedes usarlo, estudiarlo, modificarlo y compartirlo; si publicas una versión modificada como servicio en línea, debes ofrecer su código fuente a quienes la usen con la misma licencia. Copyright © 2026 Edoardo Mancin Rafael y María Fernanda Cáceres Placencia. El programa se ofrece sin garantía.'),
+    h('p', null, 'Ledger es software libre bajo la licencia GNU Affero General Public License v3.0 (AGPL-3.0). Puedes usarlo, estudiarlo, modificarlo y compartirlo; si publicas una versión modificada como servicio en línea, debes ofrecer su código fuente a quienes la usen con la misma licencia. Copyright © 2026 María Fernanda Cáceres Placencia y Edoardo Mancin Rafael. El programa se ofrece sin garantía.'),
     h('p', null, h('a', { href: 'https://github.com/dev-mancin/ledger', target: '_blank', rel: 'noopener noreferrer' }, 'Ver el código fuente en GitHub'), ' · ', h('a', { href: 'https://www.gnu.org/licenses/agpl-3.0.html', target: '_blank', rel: 'noopener noreferrer' }, 'Texto de la licencia')),
     h('h2', null, 'Alcance'),
     h('p', null, 'Ledger es una herramienta de orientación. No presenta declaraciones ni realiza pagos por ti, y sus resultados son estimaciones. La responsabilidad tributaria es del contribuyente.'));
