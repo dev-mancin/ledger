@@ -7,7 +7,7 @@ const CLAVE = 'ledger:tutorial';
 const porTexto = (sel, txt) => [...document.querySelectorAll(sel)].find((e) => e.textContent.includes(txt));
 
 export const PASOS = [
-  { ruta: 'panel', titulo: 'Hola, soy Ledgi', texto: 'Soy Ledgi y te acompaño en este recorrido por Ledger con «Bodega Ejemplo», un negocio ficticio. Puedes tocar todo sin miedo: nada de esto es tuyo ni se envía a un servidor. Al final empiezas con tus propios datos.' },
+  { ruta: 'panel', titulo: 'Hola, soy Qiu', texto: 'Soy Qiu y te acompaño en este recorrido por Ledger con «Bodega Ejemplo», un negocio ficticio. Puedes tocar todo sin miedo: nada de esto es tuyo ni se envía a un servidor. Al final empiezas con tus propios datos.' },
   { ruta: 'panel', titulo: 'Tu panel', texto: 'Aquí ves lo esencial: impuesto del mes, ingresos, caja disponible y el próximo vencimiento. Con «Editar panel» mueves, agrandas o quitas bloques.', foco: () => porTexto('button', 'Editar panel') },
   { ruta: 'panel', titulo: 'Menú lateral', texto: 'Pasa el mouse por la barra de la izquierda para abrirla. Con el pin la dejas fija. En el celular se abre con el botón de arriba.', foco: () => document.querySelector('.sidebar') },
   { ruta: 'perfil', titulo: 'Tu perfil tributario', texto: 'Tu RUC, tipo de contribuyente, régimen y rentas definen tus vencimientos y límites. Al terminar la demo crearás el tuyo aquí.', foco: () => document.querySelector('main form.card') },
@@ -38,15 +38,15 @@ export function montarTutorial({ terminar }) {
   const cerrar = () => { cerrarTutorial(); window.dispatchEvent(new HashChangeEvent('hashchange')); };
   const puntos = h('div', { class: 'tuto-puntos', 'aria-hidden': 'true' }, PASOS.map((_, i) => h('i', { class: i === n ? 'on' : i < n ? 'hecho' : '' })));
   const vineta = h('div', { class: 'vineta' },
-    h('div', { class: 'tuto-top' }, h('span', { class: 'tuto-paso' }, `Ledgi · paso ${n + 1} de ${PASOS.length}`),
+    h('div', { class: 'tuto-top' }, h('span', { class: 'tuto-paso' }, `Qiu · paso ${n + 1} de ${PASOS.length}`),
       h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Cerrar la guía', title: 'Cerrar la guía (la demo sigue)', onclick: cerrar }, icono('x'))),
     h('h3', null, p.titulo), h('p', null, p.texto), puntos,
     h('div', { class: 'tuto-pie' },
       n > 0 ? h('button', { type: 'button', class: 'sec', onclick: () => irAPaso(n - 1) }, 'Anterior') : h('span'),
       p.final ? h('div', { class: 'fila' }, h('button', { type: 'button', class: 'sec', onclick: cerrar }, 'Seguir explorando'), h('button', { type: 'button', onclick: terminar }, 'Usar mis datos'))
         : h('button', { type: 'button', onclick: () => irAPaso(n + 1) }, 'Siguiente')));
-  // Ledgi «habla»: cada paso nuevo la hace saltar un poco y la viñeta sale de ella.
-  return h('aside', { class: 'tuto', role: 'dialog', 'aria-label': 'Demo guiada con Ledgi, la mascota de Ledger', 'aria-live': 'polite' }, vineta, crearMascota({ tam: 112, titulo: 'Ledgi' }));
+  // Qiu «habla»: cada paso nuevo la hace saltar un poco y la viñeta sale de ella.
+  return h('aside', { class: 'tuto', role: 'dialog', 'aria-label': 'Demo guiada con Qiu, la mascota de Ledger', 'aria-live': 'polite' }, vineta, crearMascota({ tam: 112, titulo: 'Qiu' }));
 }
 
 /** Resalta el elemento del paso actual (si lo hay). Se llama después de pintar la pantalla. */
