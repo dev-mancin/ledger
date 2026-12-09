@@ -35,6 +35,7 @@ export function vistaAcceso(ctx, entrarLocal) {
     e.preventDefault();
     btn.disabled = true;
     try {
+      if (ctx.repo.modo === 'local' && !(ctx.usarNube && ctx.usarNube())) throw new Error('La cuenta en la nube no está disponible ahora. Puedes usar el modo local o la demo.');
       if (registrando) {
         if (!acepto.checked) throw new Error('Debes aceptar la política de privacidad para crear la cuenta.');
         const ec = errorDeClave(clave.value);
@@ -53,7 +54,7 @@ export function vistaAcceso(ctx, entrarLocal) {
     h('div', { class: 'acciones' }, btn,
       h('div', { class: 'enlaces' }, alterna,
         h('button', { type: 'button', class: 'enlace', onclick: async () => {
-          try { await ctx.repo.recuperar(email.value.trim().toLowerCase()); toast('Si el correo existe, recibirás un enlace.'); } catch (err) { toast(err.message, true); }
+          try { if (ctx.repo.modo === 'local' && !(ctx.usarNube && ctx.usarNube())) throw new Error('La cuenta en la nube no está disponible ahora.'); await ctx.repo.recuperar(email.value.trim().toLowerCase()); toast('Si el correo existe, recibirás un enlace.'); } catch (err) { toast(err.message, true); }
         } }, 'Olvidé mi contraseña'))));
 
   const local = h('div', { class: 'card' },

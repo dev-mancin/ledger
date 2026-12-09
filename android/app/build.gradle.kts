@@ -18,8 +18,8 @@ android {
         applicationId = "pe.ledger.app"
         minSdk = 29
         targetSdk = 36
-        versionCode = 20
-        versionName = "2.9"
+        versionCode = 21
+        versionName = "3.0"
     }
 
     signingConfigs {

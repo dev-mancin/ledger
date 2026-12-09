@@ -224,15 +224,25 @@ async function arrancar() {
     if (modo === 'nube') { localStorage.removeItem('ledger_modo'); location.hash = '#/acceso'; location.reload(); }
   };
   ctx.nubeDisponible = disponible();
-  if (ctx.repo.modo === 'nube') {
-    ctx.repo.sb.auth.onAuthStateChange((evento) => {
-      if (evento === 'PASSWORD_RECOVERY') { sessionStorage.setItem('ledger_recuperando', '1'); ctx.sesion = null; setTimeout(route, 0); }
-      if (evento === 'SIGNED_OUT') {
-        ctx.sesion = null; ctx.consentido = false; ctx.remotasCargadas = false; ctx.esAdmin = false;
-        ctx.cargador = crearCargador(ctx.leerJson, ctx.aniosBase); ctx.anios = aniosSelector(ctx.aniosBase);
-      }
-    });
-  }
+  const engancharAuth = () => ctx.repo.sb.auth.onAuthStateChange((evento) => {
+    if (evento === 'PASSWORD_RECOVERY') { sessionStorage.setItem('ledger_recuperando', '1'); ctx.sesion = null; setTimeout(route, 0); }
+    if (evento === 'SIGNED_OUT') {
+      ctx.sesion = null; ctx.consentido = false; ctx.remotasCargadas = false; ctx.esAdmin = false;
+      ctx.cargador = crearCargador(ctx.leerJson, ctx.aniosBase); ctx.anios = aniosSelector(ctx.aniosBase);
+    }
+  });
+  if (ctx.repo.modo === 'nube') engancharAuth();
+  // Si el navegador quedó en «modo local» (por probar la demo) y la persona quiere entrar con su cuenta, pasa a la nube sin recargar.
+  ctx.usarNube = () => {
+    if (ctx.repo.modo === 'nube') return true;
+    if (!disponible()) return false;
+    localStorage.removeItem('ledger_modo');
+    sessionStorage.removeItem('ledger_actual');
+    ctx.repo = crearRepoSupabase();
+    ctx.sesion = null;
+    engancharAuth();
+    return true;
+  };
   window.addEventListener('hashchange', route);
   route();
 }
