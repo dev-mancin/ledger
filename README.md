@@ -186,7 +186,7 @@ Ajustes de Auth: confirmación de correo, registros anónimos desactivados, cont
 - La clave `publishable` es pública por diseño. **Nunca** pongas la clave `secret`/`service_role` en la web.
 
 ## Operación
-- **Mantener Supabase activo:** `.github/workflows/keepalive.yml` llama a `public.ping()` dos veces por semana (GitHub la desactiva tras 60 días sin actividad).
+- **Que Supabase y GitHub no se apaguen:** `.github/workflows/keepalive.yml` se ejecuta **dos veces al día**: hace un latido a `public.ping()` y a Auth con reintentos (Supabase pausa los proyectos gratuitos tras 7 días sin uso), vuelve a habilitar su propio workflow (GitHub desactiva los programados tras 60 días sin actividad) y los días 1 y 15 deja un latido en la rama `latido`. Si falla, GitHub avisa por correo. Detalle en [`docs/mantener-activo.md`](docs/mantener-activo.md).
 - **Ejercicio nuevo:** `node scripts/nuevo-ejercicio.mjs 2027` y `docs/actualizar-ejercicio.md`.
 - **Cuenta:** desde `#/cuenta` se descargan los datos, se cambia la contraseña y se elimina la cuenta.
 - **Administradores:** el primero se agrega a mano en el editor SQL de Supabase: `insert into public.administradores (user_id) select id from auth.users where email = 'tu-correo';`. Desde `#/admin` ese administrador da el rol a otros, publica reglas (la app las valida y, si fallan, usa las del sitio) y revisa la bitácora.

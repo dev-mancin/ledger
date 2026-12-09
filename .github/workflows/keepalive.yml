@@ -1,21 +1,73 @@
-# Evita que el proyecto gratuito de Supabase se pause por inactividad (7 días sin uso).
-# Llama a la función pública public.ping(), que solo devuelve "ok". La clave "publishable" es pública por diseño.
-name: Mantener Supabase activo
+# Mantiene activos a Supabase y a GitHub para que ninguno se "apague" por inactividad.
+#
+# 1) Supabase (plan gratuito) pausa el proyecto tras 7 días sin uso: aquí se le hace un latido dos veces al día,
+#    con reintentos, a la función pública public.ping() (solo devuelve "ok") y al endpoint público de Auth.
+#    La clave "publishable" es pública por diseño.
+# 2) GitHub desactiva los workflows programados tras 60 días sin actividad en el repositorio: cada ejecución
+#    vuelve a "habilitar" este mismo workflow (reinicia ese plazo) y los días 1 y 15 de cada mes registra un
+#    latido en la rama "latido" (aparte de main, para no ensuciar el historial ni disparar la publicación).
+#
+# Si el latido falla, GitHub envía un correo al autor del último cambio de este archivo.
+name: Mantener Supabase y GitHub activos
 on:
   schedule:
-    - cron: '17 13 * * 1,4'   # lunes y jueves, 13:17 UTC
+    - cron: '17 1 * * *'    # todos los días, 01:17 UTC
+    - cron: '17 13 * * *'   # todos los días, 13:17 UTC
   workflow_dispatch:
-permissions: {}
+permissions:
+  contents: write   # solo para escribir en la rama "latido"
+  actions: write    # solo para volver a habilitar este workflow
+concurrency:
+  group: latido
+  cancel-in-progress: false
 jobs:
-  ping:
+  latido:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
+    env:
+      SUPABASE_URL: https://oynlbkcmvtqttxhdiyiv.supabase.co
+      SUPABASE_PUBLISHABLE_KEY: sb_publishable_7kPAZDgO9ZI41rINWqOUzw_NOILpV6Y
     steps:
-      - name: Latido a Supabase
+      - name: Latido a Supabase (función ping)
         run: |
-          respuesta=$(curl -sS --fail-with-body --max-time 30 -X POST \
-            -H "apikey: sb_publishable_7kPAZDgO9ZI41rINWqOUzw_NOILpV6Y" \
-            -H "Content-Type: application/json" -d '{}' \
-            "https://oynlbkcmvtqttxhdiyiv.supabase.co/rest/v1/rpc/ping")
-          echo "Respuesta: $respuesta"
-          test "$respuesta" = '"ok"'
+          for intento in 1 2 3 4; do
+            respuesta=$(curl -sS --max-time 30 -X POST \
+              -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+              -H "Content-Type: application/json" -d '{}' \
+              "$SUPABASE_URL/rest/v1/rpc/ping" || true)
+            echo "Intento $intento · respuesta: $respuesta"
+            if [ "$respuesta" = '"ok"' ]; then exit 0; fi
+            sleep $((intento * 20))
+          done
+          echo "::error::Supabase no respondió 'ok'. Revisa si el proyecto está pausado y reactívalo desde el panel."
+          exit 1
+
+      - name: Latido a Supabase (Auth)
+        run: |
+          codigo=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" "$SUPABASE_URL/auth/v1/settings" || true)
+          echo "Auth respondió HTTP $codigo"
+          test "$codigo" = "200"
+
+      - name: Mantener habilitado este workflow en GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X PUT "repos/${{ github.repository }}/actions/workflows/keepalive.yml/enable" \
+            && echo "Workflow habilitado y plazo de inactividad reiniciado." \
+            || echo "::warning::No se pudo reiniciar el plazo (se intentará en la próxima ejecución)."
+
+      - name: Latido de actividad en la rama "latido" (días 1 y 15)
+        if: ${{ github.event_name == 'schedule' }}
+        run: |
+          dia=$(date -u +%d)
+          if [ "$dia" != "01" ] && [ "$dia" != "15" ]; then echo "Hoy no toca ($dia)."; exit 0; fi
+          git config user.name "ledger-latido"
+          git config user.email "214319385+dev-mancin@users.noreply.github.com"
+          git init -q
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git checkout -q --orphan latido
+          date -u +"Último latido: %Y-%m-%d %H:%M UTC" > latido.txt
+          git add latido.txt
+          git commit -qm "Latido $(date -u +%F)"
+          git push --force origin latido
