@@ -847,3 +847,6 @@ html.lg-refraccion:root[data-tema=oscuro] :is(dialog.dialogo,.toast,.vineta){bac
 .ruc-estado{margin:-4px 0 14px;font-size:.92rem}
 .ruc-estado.bien{color:var(--ok)}
 .ruc-estado.mal{color:var(--rojo)}
+.fuente-op{justify-content:flex-start;text-align:left}
+.fuente-op input[type=radio]{flex:0 0 auto;width:18px;height:18px;min-height:0;margin:3px 0 0;padding:0}
+.fuente-op span{flex:1;min-width:0;align-items:flex-start}
