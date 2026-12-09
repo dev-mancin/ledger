@@ -8,7 +8,8 @@ const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())
 export const repoLocal = {
   modo: 'local',
   requiereCuenta: false,
-  async sesion() { return { email: 'modo local', aal: 'local' }; },
+  async sesion() { let foto = null; try { foto = localStorage.getItem('ledger:foto'); } catch { /* sin almacenamiento */ } return { email: 'modo local', aal: 'local', foto }; },
+  async guardarFoto(dataUrl) { try { if (dataUrl) localStorage.setItem('ledger:foto', dataUrl); else localStorage.removeItem('ledger:foto'); } catch { throw new Error('No se pudo guardar la foto en este navegador.'); } },
   async cerrarSesion() {},
   async anunciosVigentes() { return []; },
   async listarContribuyentes() { return leer().contribuyentes.map((c) => ({ ...c, mi_rol: 'dueno', permiso: 'edicion' })); },

@@ -1,6 +1,32 @@
 import { h, campo, toast } from '../ui.js';
 import { errorDeClave } from './acceso.js';
 import { VERSION_LEGAL } from '../data/legal.js';
+import { reducirFoto, fotoValida } from '../foto.js';
+
+function tarjetaFoto(ctx) {
+  const vista = h('span', { class: 'foto-vista' });
+  const pintar = () => {
+    const f = ctx.sesion && ctx.sesion.foto;
+    vista.replaceChildren(fotoValida(f) ? h('img', { src: f, alt: 'Tu foto de perfil' }) : h('span', { class: 'foto-vacia', 'aria-hidden': 'true' }, ((ctx.sesion && ctx.sesion.email) || 'L').trim().slice(0, 1).toUpperCase()));
+    quitar.hidden = !fotoValida(f);
+  };
+  const refrescarMenu = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
+  const guardar = async (valor, mensaje) => {
+    try { await ctx.repo.guardarFoto(valor); ctx.sesion = { ...ctx.sesion, foto: valor }; pintar(); toast(mensaje); refrescarMenu(); } catch (e) { toast(e.message, true); }
+  };
+  const archivo = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', hidden: true, onchange: async (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try { await guardar(await reducirFoto(f), 'Foto actualizada.'); } catch (err) { toast(err.message, true); }
+  } });
+  const quitar = h('button', { type: 'button', class: 'sec', onclick: () => guardar(null, 'Foto eliminada.') }, 'Quitar foto');
+  pintar();
+  return h('div', { class: 'card' }, h('h2', null, 'Foto de perfil'),
+    h('div', { class: 'foto-fila' }, vista,
+      h('div', null, h('p', { class: 'mut' }, 'Se reduce a una miniatura en tu dispositivo; no guardamos el archivo original ni su ubicación. ', ctx.repo.modo === 'nube' ? 'Se asocia a tu cuenta y la ves en la web y en la app.' : 'En modo local se guarda solo en este navegador.'),
+        h('div', { class: 'fila' }, h('button', { type: 'button', onclick: () => archivo.click() }, 'Elegir foto'), quitar, archivo))));
+}
 
 /** Reúne TODOS los datos del usuario (derecho de acceso y portabilidad, Ley 29733). */
 async function reunirDatos(ctx) {
@@ -34,6 +60,8 @@ export async function vistaCuenta(ctx) {
   partes.push(h('div', { class: 'card' },
     h('p', null, nube ? ['Sesión: ', h('b', null, ctx.sesion.email)] : 'Modo local: tus datos están solo en este navegador.'),
     consentimientos.length ? h('p', { class: 'mut' }, 'Consentimientos: ' + consentimientos.map((c) => `${c.tipo} v${c.version} (${new Date(c.aceptado_en).toLocaleDateString('es-PE')})`).join(' · ')) : null));
+
+  partes.push(tarjetaFoto(ctx));
 
   partes.push(h('div', { class: 'card' }, h('h2', null, 'Descargar mis datos'),
     h('p', { class: 'mut' }, 'Un archivo JSON con tu perfil, tus fuentes de ingreso, tus registros mensuales y tus consentimientos.'),

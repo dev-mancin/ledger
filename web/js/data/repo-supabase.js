@@ -25,7 +25,10 @@ export function crearRepoSupabase() {
       const { data } = await sb.auth.getSession();
       if (!data.session) return null;
       const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-      return { email: data.session.user.email, aal: aal.currentLevel, siguiente: aal.nextLevel, uid: data.session.user.id };
+      return { email: data.session.user.email, aal: aal.currentLevel, siguiente: aal.nextLevel, uid: data.session.user.id, foto: data.session.user.user_metadata?.foto || null };
+    },
+    async guardarFoto(dataUrl) {
+      ok(await sb.auth.updateUser({ data: { foto: dataUrl || null } }));
     },
     async registrar(email, clave) {
       ok(await sb.auth.signUp({ email, password: clave, options: { emailRedirectTo: location.origin + location.pathname } }));

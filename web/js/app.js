@@ -1,3 +1,4 @@
+import { fotoValida } from './foto.js';
 import { h, toast, avisoLegal, logoMarca, botonTema, bannerAnuncios } from './ui.js';
 import { icono } from './icons.js';
 import { montarTutorial, aplicarFocoTutorial, iniciarTutorial, cerrarTutorial } from './views/tutorial.js';
@@ -141,7 +142,7 @@ function cascaron(titulo, contenido, ruta) {
   const lateral = h('aside', { class: 'sidebar', id: 'sidebar', 'aria-label': 'Menú principal' },
     h('div', { class: 'sidebar-head' }, h('a', { class: 'brand', href: '#/panel', title: 'Ir al panel' }, h('span', { class: 'brand-mark' }, logoMarca()), h('span', { class: 'brand-text' }, 'ledger')), pin),
     menu,
-    h('div', { class: 'sidebar-user' }, h('span', { class: 'user-avatar', title: nombre }, nombre.trim().slice(0, 1).toUpperCase() || 'L'),
+    h('div', { class: 'sidebar-user' }, h('span', { class: 'user-avatar', title: nombre }, fotoValida(ctx.sesion && ctx.sesion.foto) ? h('img', { src: ctx.sesion.foto, alt: '' }) : (nombre.trim().slice(0, 1).toUpperCase() || 'L')),
       h('span', { class: 'user-data' }, h('span', { class: 'user-name' }, nombre), h('span', { class: 'user-role' }, ctx.repo.modo === 'local' ? 'Modo local' : 'Cuenta en la nube')), salir));
   const scrim = h('div', { class: 'nav-scrim', 'aria-hidden': 'true', onclick: () => raizHtml.classList.remove('nav-open') });
   const barra = h('header', { class: 'topbar' },

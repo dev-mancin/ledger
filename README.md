@@ -110,7 +110,7 @@ Ledger es software libre (AGPL-3.0). Para tener tu propia instancia, sin tocar l
 - **Demo guiada por Qiu**, la mascota de Ledger, de 11 pasos: un gatito blanco de ojos que siguen el cursor y delineado azul te enseña cada pantalla con viñetas, con un negocio ficticio, antes de usar tus datos (en la web y en la app).
 - **Reglas por año** (2020 a hoy): al elegir un ejercicio, todo se calcula con las reglas de ese año; el administrador edita cada año por separado y crea el año nuevo sin redesplegar.
 - **Anuncios** del administrador, visibles como avisos dentro de la app y en el acceso.
-- **App para Android** (versión 3.2) descargable desde la web, con **avisos de vencimiento como notificaciones** (5 días, 2 días y el mismo día, a las 9:00, incluso con la app cerrada) y **anuncios del administrador como notificación push** con Firebase (ver `docs/notificaciones-push.md`), con el mismo diseño y detalles de desenfoque y vidrio muy puntuales.
+- **App para Android** (versión 3.3) descargable desde la web, con **avisos de vencimiento como notificaciones** (5 días, 2 días y el mismo día, a las 9:00, incluso con la app cerrada) y **anuncios del administrador como notificación push** con Firebase (ver `docs/notificaciones-push.md`), con el mismo diseño y detalles de desenfoque y vidrio muy puntuales.
 - **Diseño**: minimalista con acento azul marino en toda la web, modo claro (con más color y sombras suaves) y oscuro, barra de navegación, diálogos y avisos con vidrio líquido con refracción real (filtro SVG en `web/js/vidrio.js`, solo en Chromium y WebView de Android; en otros navegadores queda el desenfoque simple), menú lateral fijable, tarjetas del panel de igual altura por fila y etiquetas separadas del texto, iconos SVG, desenfoque y vidrio solo en detalles pequeños, y animaciones suaves que respetan `prefers-reduced-motion`.
 - **Panel de administración** (`#/admin`): panel editable con widgets y gráficos (arrastrar, ocultar, restablecer), usuarios, reglas y cronogramas por año, anuncios y bitácora (ver más abajo).
 
@@ -217,6 +217,7 @@ El repositorio es público y la web está **en prueba**; esto es lo que falta pa
 - [ ] Cierre de la revisión legal de `#/legal` (Ley 29733; la región de Supabase es EE. UU.).
 - [ ] Probar el importador SIRE con un archivo real (solo se probó con muestras sintéticas).
 - Pendiente a futuro: sincronización SIRE de solo lectura con credenciales API del propio usuario; códigos de tributo para pago (sin verificar, no se muestran).
+- **Foto de perfil** (Mi cuenta): se reduce en el dispositivo a una miniatura de 96 px (sin guardar el original ni sus metadatos). Con cuenta se guarda en los datos de la cuenta y se ve en la web y en la app; en modo local, solo en el navegador. Solo la ve su dueño.
 - Perfil: «Cómo completar los datos del RUC» ofrece **Mis datos** (manual) o **Asistente de RUC**, que valida el número con el algoritmo oficial (módulo 11) y deduce el tipo y el último dígito, sin consultar a SUNAT. La consulta directa al padrón de SUNAT (archivo de ~400 MB) queda como opción futura desactivada.
 
 ## Reglas por año

@@ -850,3 +850,9 @@ html.lg-refraccion:root[data-tema=oscuro] :is(dialog.dialogo,.toast,.vineta){bac
 .fuente-op{justify-content:flex-start;text-align:left}
 .fuente-op input[type=radio]{flex:0 0 auto;width:18px;height:18px;min-height:0;margin:3px 0 0;padding:0}
 .fuente-op span{flex:1;min-width:0;align-items:flex-start}
+.user-avatar{overflow:hidden}.user-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.foto-fila{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.foto-vista{flex:0 0 96px;width:96px;height:96px;border-radius:50%;overflow:hidden;background:var(--soft);border:1px solid var(--bd);display:inline-flex;align-items:center;justify-content:center}
+.foto-vista img{width:100%;height:100%;object-fit:cover;display:block}
+.foto-vacia{font-size:2rem;font-weight:600;color:var(--mut)}
+.foto-fila>div{flex:1;min-width:220px}
