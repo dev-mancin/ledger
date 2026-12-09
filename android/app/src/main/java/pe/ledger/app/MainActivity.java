@@ -309,5 +309,5 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /** Versión mostrada al sitio (se ve en el agente de usuario). */
-    static final class BuildVersion { static final String NOMBRE = "3.1"; private BuildVersion() { } }
+    static final class BuildVersion { static final String NOMBRE = "3.2"; private BuildVersion() { } }
 }

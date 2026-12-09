@@ -839,3 +839,11 @@ html.lg-refraccion:root :is(.sidebar,.topbar){-webkit-backdrop-filter:url(#lg-re
 html.lg-refraccion:root :is(dialog.dialogo,.toast,.vineta){-webkit-backdrop-filter:url(#lg-refraccion) blur(14px) saturate(1.6);backdrop-filter:url(#lg-refraccion) blur(14px) saturate(1.6)}
 html.lg-refraccion:root:not([data-tema=oscuro]) :is(dialog.dialogo,.toast,.vineta){background-color:rgba(255,255,255,.62)}
 html.lg-refraccion:root[data-tema=oscuro] :is(dialog.dialogo,.toast,.vineta){background-color:rgba(18,22,34,.62)}
+.fuente{margin-bottom:18px}.fuente h2{margin-top:0}
+.fuente-ops{display:grid;gap:8px;margin:8px 0 12px}
+.fuente-op{align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--bd);border-radius:var(--radio,12px);background:var(--card2)}
+.fuente-op span{display:flex;flex-direction:column;gap:2px}
+.fuente-op input:disabled+span{opacity:.6}
+.ruc-estado{margin:-4px 0 14px;font-size:.92rem}
+.ruc-estado.bien{color:var(--ok)}
+.ruc-estado.mal{color:var(--rojo)}
